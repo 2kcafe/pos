@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>2K Cafe - POS System (Menu Card Text & Layout Fixed)</title>
+    <title>2K Cafe - POS System (Void Order Log & Reliable Print)</title>
     <style>
         :root {
             --bg-color: #f8f9fa;
@@ -18,6 +18,7 @@
             --success-green: #2e7d32;
             --info-blue: #0277bd;
             --foodpanda-pink: #d81b60;
+            --danger-red: #c62828;
             --printer-width: 58mm;
         }
 
@@ -63,7 +64,7 @@
         .header-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .nav-btn { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--accent-gold); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 5px; font-weight: bold; }
         .nav-btn:active, .nav-btn:hover { background: var(--accent-gold); color: var(--primary-dark); }
-        .logout-btn { background: #c62828; border: none; }
+        .logout-btn { background: var(--danger-red); border: none; }
         .main-container { display: flex; flex: 1; overflow: hidden; }
 
         /* Left Side: Category Bar + Menu Grid */
@@ -98,7 +99,7 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.15);
         }
 
-        /* Menu Section (แก้ไขให้แสดงข้อความและชื่อเมนูครบถ้วน ไม่โดนบีบ) */
+        /* Menu Section */
         .menu-section {
             flex: 1;
             padding: 16px;
@@ -120,7 +121,7 @@
             flex-direction: column;
             position: relative;
             transition: transform 0.1s;
-            height: 215px; /* ล็อกความสูงการ์ดให้พอดีสวยงาม */
+            height: 215px;
         }
         .menu-item:active { transform: scale(0.96); border-color: var(--accent-gold); }
         .menu-item.out-of-stock { opacity: 0.5; cursor: not-allowed; filter: grayscale(80%); }
@@ -152,7 +153,7 @@
             color: var(--primary-dark);
             line-height: 1.25;
             display: -webkit-box;
-            -webkit-line-clamp: 2; /* อนุญาตให้แสดงชื่อได้สูงสุด 2บรรทัด */
+            -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -219,12 +220,12 @@
         /* Modals & Others */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; padding: 10px; }
         .modal-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 450px; max-width: 100%; }
-        .report-box { width: 1020px; max-width: 100%; }
+        .report-box { width: 1120px; max-width: 100%; }
         .menu-edit-box { width: 1050px; max-width: 100%; }
         .staff-edit-box { width: 850px; max-width: 100%; }
 
         .table-responsive-wrap { max-height: 340px; overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-color); border-radius: 6px; margin-top: 5px; }
-        .menu-table { width: 100%; min-width: 650px; border-collapse: collapse; }
+        .menu-table { width: 100%; min-width: 720px; border-collapse: collapse; }
         .menu-table th, .menu-table td { border: 1px solid var(--border-color); padding: 8px; text-align: center; font-size: 13px; }
         .menu-table input[type="text"], .menu-table input[type="number"], .menu-table input[type="password"], .menu-table select { width: 100%; padding: 8px 6px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; }
         .admin-img-preview { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: #eee; }
@@ -234,9 +235,16 @@
         .save-menu-btn { background: var(--success-green); margin-top: 15px;}
         .add-item-btn { background: var(--info-blue); color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
         .compress-btn { background: #ef6c00; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .delete-item-btn { background: #c62828; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .delete-item-btn { background: var(--danger-red); color: white; border: none; padding: 7px 11px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .delete-item-btn:active { opacity: 0.85; }
         .delete-item-btn:disabled { background: #ccc; cursor: not-allowed; }
-        
+
+        /* Report Tabs */
+        .report-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .report-tab-btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border-color); background: #f1f3f5; color: var(--text-dark); font-size: 13px; font-weight: bold; cursor: pointer; }
+        .report-tab-btn.active { background: var(--primary-dark); color: var(--accent-gold); border-color: var(--primary-dark); }
+        .report-tab-btn.active-danger { background: var(--danger-red); color: white; border-color: var(--danger-red); }
+
         /* Storage Bar */
         .storage-bar-wrap { background: #f1f3f5; border: 1px solid #ced4da; border-radius: 8px; padding: 10px 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .storage-progress-bg { width: 150px; height: 10px; background: #ddd; border-radius: 5px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
@@ -254,7 +262,7 @@
         .date-filter-btn { padding: 8px 12px; background: #fff; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
         .date-filter-btn:active { background: var(--accent-gold); color: white; border-color: var(--accent-gold); }
 
-        /* Responsive สำหรับ Tablet แนวนอน และ แนวตั้ง */
+        /* Responsive */
         @media (max-width: 1024px) {
             header { padding: 8px 15px; font-size: 18px; }
             .cart-section { width: 330px; }
@@ -445,15 +453,19 @@
                 </div>
             </div>
 
-            <button class="close-btn" style="background: var(--accent-gold); color: var(--primary-dark); font-size: 16px;" onclick="printAndFinishOrder('both')">🖨️ พิมพ์ทั้ง 2 ใบ & จบบิล (ตัดสต๊อก)</button>
+            <button class="close-btn" id="btn-print-both" style="background: var(--accent-gold); color: var(--primary-dark); font-size: 16px;" onclick="printAndFinishOrder('both')">🖨️ พิมพ์ทั้ง 2 ใบ & จบบิล (ตัดสต๊อก)</button>
             
             <div style="display: flex; gap: 8px; margin-top: 8px;">
-                <button class="close-btn" style="margin-top:0; background: #0277bd; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('cust')">🧾 พิมพ์เฉพาะใบเสร็จลูกค้า & จบบิล</button>
-                <button class="close-btn" style="margin-top:0; background: #00897b; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('kit')">🍹 พิมพ์เฉพาะใบสั่งบาร์น้ำ & จบบิล</button>
+                <button class="close-btn" id="btn-print-cust" style="margin-top:0; background: #0277bd; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('cust')">🧾 พิมพ์เฉพาะใบเสร็จลูกค้า & จบบิล</button>
+                <button class="close-btn" id="btn-print-kit" style="margin-top:0; background: #00897b; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('kit')">🍹 พิมพ์เฉพาะใบสั่งบาร์น้ำ & จบบิล</button>
             </div>
 
-            <button class="close-btn" onclick="completeOrderWithoutPrint()" style="background: #555; margin-top: 8px;">✅ บันทึกบิลโดยไม่พิมพ์ (ตัดสต๊อกอัตโนมัติ)</button>
-            <button class="close-btn" onclick="cancelPayment()" style="background: #c62828; margin-top: 8px;">❌ ยกเลิก / กลับไปแก้ไข</button>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button class="close-btn" onclick="completeOrderWithoutPrint()" style="background: #555; margin-top: 0; font-size: 13px; padding: 11px;">✅ บันทึกบิลโดยไม่พิมพ์</button>
+                <button class="close-btn" onclick="resetPrintLock()" style="background: #ef6c00; margin-top: 0; font-size: 13px; padding: 11px;">🔄 รีเซ็ตปุ่มพิมพ์</button>
+            </div>
+
+            <button class="close-btn" onclick="cancelPayment()" style="background: var(--danger-red); margin-top: 8px;">❌ ยกเลิก / กลับไปแก้ไข</button>
         </div>
     </div>
 
@@ -465,7 +477,7 @@
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0; flex-wrap: wrap; gap: 8px;">
                 <button class="add-item-btn" onclick="addNewStaffRow()">➕ เพิ่มพนักงานใหม่</button>
-                <span style="font-size: 12px; color: #c62828; font-weight: bold;">* บัญชี Admin หลักจะไม่สามารถลบได้เพื่อป้องกันการล็อกระบบ</span>
+                <span style="font-size: 12px; color: var(--danger-red); font-weight: bold;">* บัญชี Admin หลักจะไม่สามารถลบได้เพื่อป้องกันการล็อกระบบ</span>
             </div>
 
             <div class="table-responsive-wrap">
@@ -491,7 +503,7 @@
     <!-- Menu & Config Edit Modal -->
     <div class="modal" id="menu-edit-modal">
         <div class="modal-box menu-edit-box">
-            <h2>⚙️ จัดการสินค้า, หมวดหมู่ & ตั้งค่า Happy Hour (Admin)</h2>
+            <h2>⚙️ จัดการสินค้า, หมวดหมู่, สิทธิ์ลบ Order & Happy Hour (Admin)</h2>
 
             <div class="storage-bar-wrap" style="margin-top: 12px;">
                 <div style="font-size: 13px; font-weight: bold; color: #333;">
@@ -522,6 +534,13 @@
                     <input type="number" id="input-hh-start" min="0" max="23" style="width: 70px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; text-align: center; font-weight: bold;" placeholder="18">
                     <span style="font-size: 13px;">:00 น.</span>
                 </div>
+            </div>
+
+            <div style="background: #fbe9e7; border: 1px solid #ffab91; padding: 10px 15px; border-radius: 8px; margin: 10px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold; color: #bf360c; cursor: pointer;">
+                    <input type="checkbox" id="input-allow-staff-void" style="width: 18px; height: 18px;">
+                    อนุญาตให้พนักงานขาย (Staff) กดลบ Order ในหน้าประวัติบิลได้ (ทุกรายการที่ลบจะถูกบันทึกให้ Admin ตรวจสอบ)
+                </label>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0; flex-wrap: wrap; gap: 8px;">
@@ -560,56 +579,97 @@
     <!-- Report Modal -->
     <div class="modal" id="report-modal">
         <div class="modal-box report-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
                 <h2>📊 สรุปรายงานยอดขาย & ประวัติบิล</h2>
-                <button id="clear-history-btn" onclick="clearOrderHistory()" style="display:none; background: #c62828; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">🧹 ล้างประวัติการขาย (Admin)</button>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button id="clear-void-log-btn" onclick="clearVoidHistory()" style="display:none; background: #e65100; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">🧹 ล้างประวัติการลบ (Admin)</button>
+                    <button id="clear-history-btn" onclick="clearOrderHistory()" style="display:none; background: var(--danger-red); color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">🧹 ล้างประวัติการขาย (Admin)</button>
+                </div>
+            </div>
+
+            <div class="report-tabs">
+                <button class="report-tab-btn active" id="tab-orders-btn" onclick="switchReportTab('orders')">🧾 บิลที่ขายสำเร็จ</button>
+                <button class="report-tab-btn" id="tab-voids-btn" onclick="switchReportTab('voids')" style="display: none;">📜 ประวัติการลบ Order (Admin: <span id="void-count-badge">0</span>)</button>
             </div>
 
             <div class="date-filter-bar">
                 <span style="font-size: 13px; font-weight: bold; color: #333;">📅 เลือกช่วงวันที่:</span>
-                <input type="date" id="report-start-date" style="padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;" onchange="openReportModal()">
+                <input type="date" id="report-start-date" style="padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;" onchange="renderReportContent()">
                 <span style="font-size: 13px; font-weight: bold; color: #666;">ถึง</span>
-                <input type="date" id="report-end-date" style="padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;" onchange="openReportModal()">
+                <input type="date" id="report-end-date" style="padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;" onchange="renderReportContent()">
                 
                 <button class="date-filter-btn" onclick="setReportDateToday()">วันนี้</button>
                 <button class="date-filter-btn" onclick="setReportDateYesterday()">เมื่อวาน</button>
                 <button class="date-filter-btn" onclick="setReportDateAll()">แสดงทั้งหมด</button>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px;">
-                <div style="background:#e8f5e9; padding:12px; border-radius:8px; border:1px solid #a5d6a7;">
-                    <div style="font-size:12px; color:#2e7d32; font-weight:bold;">💰 ยอดขายรวม</div>
-                    <div style="font-size:19px; font-weight:bold; color:#1b5e20; margin-top:4px;" id="report-grand-total">0 ₭</div>
+            <!-- Tab 1: Active Orders -->
+            <div id="report-tab-orders">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px;">
+                    <div style="background:#e8f5e9; padding:12px; border-radius:8px; border:1px solid #a5d6a7;">
+                        <div style="font-size:12px; color:#2e7d32; font-weight:bold;">💰 ยอดขายรวม</div>
+                        <div style="font-size:19px; font-weight:bold; color:#1b5e20; margin-top:4px;" id="report-grand-total">0 ₭</div>
+                    </div>
+                    <div style="background:#e3f2fd; padding:12px; border-radius:8px; border:1px solid #90caf9;">
+                        <div style="font-size:12px; color:#1565c0; font-weight:bold;">🏠 หน้าร้าน</div>
+                        <div style="font-size:16px; font-weight:bold; color:#0d47a1; margin-top:4px;" id="report-instore-total">0 ₭</div>
+                    </div>
+                    <div style="background:#fce4ec; padding:12px; border-radius:8px; border:1px solid #f48fb1;">
+                        <div style="font-size:12px; color:#c2185b; font-weight:bold;">🐼 Foodpanda</div>
+                        <div style="font-size:16px; font-weight:bold; color:#880e4f; margin-top:4px;" id="report-fp-total">0 ₭</div>
+                    </div>
+                    <div style="background:#fff3e0; padding:12px; border-radius:8px; border:1px solid #ffe0b2;">
+                        <div style="font-size:12px; color:#e65100; font-weight:bold;">🧾 จำนวนบิล</div>
+                        <div style="font-size:16px; font-weight:bold; color:#bf360c; margin-top:4px;" id="report-order-count">0 บิล</div>
+                    </div>
                 </div>
-                <div style="background:#e3f2fd; padding:12px; border-radius:8px; border:1px solid #90caf9;">
-                    <div style="font-size:12px; color:#1565c0; font-weight:bold;">🏠 หน้าร้าน</div>
-                    <div style="font-size:16px; font-weight:bold; color:#0d47a1; margin-top:4px;" id="report-instore-total">0 ₭</div>
-                </div>
-                <div style="background:#fce4ec; padding:12px; border-radius:8px; border:1px solid #f48fb1;">
-                    <div style="font-size:12px; color:#c2185b; font-weight:bold;">🐼 Foodpanda</div>
-                    <div style="font-size:16px; font-weight:bold; color:#880e4f; margin-top:4px;" id="report-fp-total">0 ₭</div>
-                </div>
-                <div style="background:#fff3e0; padding:12px; border-radius:8px; border:1px solid #ffe0b2;">
-                    <div style="font-size:12px; color:#e65100; font-weight:bold;">🧾 จำนวนบิล</div>
-                    <div style="font-size:16px; font-weight:bold; color:#bf360c; margin-top:4px;" id="report-order-count">0 บิล</div>
+
+                <div class="table-responsive-wrap">
+                    <table class="menu-table">
+                        <thead style="position: sticky; top: 0; background: #fff; z-index: 5;">
+                            <tr>
+                                <th style="width: 17%;">วัน/เวลา</th>
+                                <th style="width: 12%;">คิว / ช่องทาง</th>
+                                <th style="width: 14%;">ผู้รับออเดอร์</th>
+                                <th style="width: 28%;">รายการสินค้า</th>
+                                <th style="width: 9%;">ชำระโดย</th>
+                                <th style="width: 12%;">ยอดสุทธิ (₭)</th>
+                                <th style="width: 8%;">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body"></tbody>
+                    </table>
                 </div>
             </div>
 
-            <div class="table-responsive-wrap">
-                <table class="menu-table">
-                    <thead style="position: sticky; top: 0; background: #fff; z-index: 5;">
-                        <tr>
-                            <th style="width: 18%;">วัน/เวลา</th>
-                            <th style="width: 12%;">คิว / ช่องทาง</th>
-                            <th style="width: 15%;">ผู้รับออเดอร์</th>
-                            <th style="width: 32%;">รายการสินค้า</th>
-                            <th style="width: 10%;">ชำระโดย</th>
-                            <th style="width: 13%;">ยอดสุทธิ (₭)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="history-table-body"></tbody>
-                </table>
+            <!-- Tab 2: Voided Orders Log (Admin Only) -->
+            <div id="report-tab-voids" style="display: none;">
+                <div style="background:#ffebee; border:1px solid #ef9a9a; padding:10px 14px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div style="font-size:13px; color:#b71c1c; font-weight:bold;">
+                        ⚠️ บันทึก Order ที่ถูกลบทั้งหมด (ระบบคืนสต๊อกสินค้าให้ทุกบิลที่ถูกลบแล้ว)
+                    </div>
+                    <div style="font-size:14px; color:#b71c1c; font-weight:bold;">
+                        ยอดรวมที่ถูกลบ: <span id="report-void-total">0 ₭</span> (<span id="report-void-count">0</span> บิล)
+                    </div>
+                </div>
+
+                <div class="table-responsive-wrap">
+                    <table class="menu-table">
+                        <thead style="position: sticky; top: 0; background: #fff; z-index: 5;">
+                            <tr>
+                                <th style="width: 16%;">เวลาที่ลบ</th>
+                                <th style="width: 14%;">ผู้กดลบ</th>
+                                <th style="width: 12%;">คิว / ช่องทาง</th>
+                                <th style="width: 14%;">ผู้รับออเดอร์เดิม</th>
+                                <th style="width: 31%;">รายการสินค้าที่ถูกลบ</th>
+                                <th style="width: 13%;">ยอดบิลเดิม (₭)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="void-history-table-body"></tbody>
+                    </table>
+                </div>
             </div>
+
             <button class="close-btn" onclick="getEl('report-modal').style.display='none'">ปิดหน้าต่าง</button>
         </div>
     </div>
@@ -617,6 +677,7 @@
     <script>
         let happyHourDiscountAmount = 3000;
         let happyHourStartHour = 18;
+        let allowStaffVoidOrders = false;
 
         const defaultUsersDatabase = [
             { id: 'admin', pass: '5111991', name: 'คุณเจ้าของร้าน (Admin)', role: 'admin' },
@@ -628,6 +689,8 @@
         let menuItems = [];
         let cart = [];
         let orderHistory = [];
+        let voidOrderHistory = [];
+        let activeReportTab = 'orders';
         let queueNumber = 1;
         let currentUser = null;
         let selectedCategory = 'ทั้งหมด';
@@ -639,6 +702,7 @@
         let currentOrderMethod = '';
         let currentOrderTimeStr = '';
         let isProcessingOrder = false;
+        let printGuardTimer = null;
         
         const placeholderSVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='%23ccc'><path d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/></svg>";
 
@@ -687,8 +751,17 @@
             return `${y}-${m}-${d}`;
         }
 
-        window.onafterprint = () => {
+        function resetPrintLock() {
+            isProcessingOrder = false;
+            if (printGuardTimer) {
+                clearTimeout(printGuardTimer);
+                printGuardTimer = null;
+            }
             getEl('printable-area').innerHTML = '';
+        }
+
+        window.onafterprint = () => {
+            resetPrintLock();
         };
 
         function updateStorageMeter() {
@@ -783,9 +856,11 @@
             const backup = {
                 menuItems,
                 orderHistory,
+                voidOrderHistory,
                 usersDatabase,
                 happyHourDiscountAmount,
-                happyHourStartHour
+                happyHourStartHour,
+                allowStaffVoidOrders
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -814,6 +889,14 @@
                     if (data.orderHistory) {
                         orderHistory = data.orderHistory;
                         localStorage.setItem('cafe_order_history', JSON.stringify(orderHistory));
+                    }
+                    if (Array.isArray(data.voidOrderHistory)) {
+                        voidOrderHistory = data.voidOrderHistory;
+                        localStorage.setItem('cafe_void_order_history', JSON.stringify(voidOrderHistory));
+                    }
+                    if (typeof data.allowStaffVoidOrders === 'boolean') {
+                        allowStaffVoidOrders = data.allowStaffVoidOrders;
+                        localStorage.setItem('cafe_allow_staff_void', JSON.stringify(allowStaffVoidOrders));
                     }
                     if (data.usersDatabase && Array.isArray(data.usersDatabase) && data.usersDatabase.length > 0) {
                         usersDatabase = data.usersDatabase;
@@ -845,6 +928,10 @@
             if (savedDiscount !== null) happyHourDiscountAmount = parseInt(savedDiscount) || 3000;
             const savedStart = localStorage.getItem('cafe_hh_start');
             if (savedStart !== null) happyHourStartHour = parseInt(savedStart) || 18;
+            const savedAllowVoid = localStorage.getItem('cafe_allow_staff_void');
+            if (savedAllowVoid !== null) {
+                try { allowStaffVoidOrders = Boolean(JSON.parse(savedAllowVoid)); } catch (e) { allowStaffVoidOrders = false; }
+            }
 
             getEl('header-hh-info').innerText = `| HH -${happyHourDiscountAmount.toLocaleString()}₭ (${happyHourStartHour}:00+)`;
 
@@ -879,6 +966,11 @@
             if (savedHistory) {
                 try { orderHistory = JSON.parse(savedHistory); } catch(e) { orderHistory = []; }
             }
+
+            const savedVoidHistory = localStorage.getItem('cafe_void_order_history');
+            if (savedVoidHistory) {
+                try { voidOrderHistory = JSON.parse(savedVoidHistory); } catch(e) { voidOrderHistory = []; }
+            }
         }
 
         function handleLogin() {
@@ -892,9 +984,12 @@
                 getEl('login-error').style.display = 'none';
                 getEl('login-screen').style.display = 'none';
                 getEl('current-user-display').innerText = currentUser.name;
-                getEl('admin-menu-btn').style.display = currentUser.role === 'admin' ? 'flex' : 'none';
-                getEl('admin-staff-btn').style.display = currentUser.role === 'admin' ? 'flex' : 'none';
-                getEl('clear-history-btn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+                const isAdmin = currentUser.role === 'admin';
+                getEl('admin-menu-btn').style.display = isAdmin ? 'flex' : 'none';
+                getEl('admin-staff-btn').style.display = isAdmin ? 'flex' : 'none';
+                getEl('clear-history-btn').style.display = isAdmin ? 'inline-block' : 'none';
+                getEl('clear-void-log-btn').style.display = isAdmin ? 'inline-block' : 'none';
+                getEl('tab-voids-btn').style.display = isAdmin ? 'inline-block' : 'none';
                 getEl('password').value = '';
                 initPOS();
             } else {
@@ -903,6 +998,7 @@
         }
 
         function handleLogout() {
+            resetPrintLock();
             currentUser = null; getEl('login-screen').style.display = 'flex';
             cart = []; setChannel('หน้าร้าน'); getEl('input-custom-discount').value = '';
         }
@@ -1075,9 +1171,7 @@
 
         function processPayment(method) {
             if (cart.length === 0) return;
-            isProcessingOrder = false;
-
-            getEl('printable-area').innerHTML = '';
+            resetPrintLock();
 
             currentOrderMethod = currentChannel === 'Foodpanda' ? 'Foodpanda' : method;
             currentOrderTimeStr = new Date().toLocaleString('th-TH');
@@ -1103,15 +1197,13 @@
             getEl('receipt-modal').style.display = 'flex';
         }
 
-        function buildFreshPrintHTML(mode) {
-            const qCode = getEl('current-queue').innerText;
-            const sellerName = currentUser ? currentUser.name : 'พนักงาน';
-            const channelBanner = currentChannel === 'Foodpanda' ? `<div class="p-sub">*** ออเดอร์ Foodpanda ***</div>` : '';
+        function buildFreshPrintHTML(mode, snapshotCart, qCode, sellerName, channel, timeStr, discountVal, totalVal, methodStr) {
+            const channelBanner = channel === 'Foodpanda' ? `<div class="p-sub">*** ออเดอร์ Foodpanda ***</div>` : '';
 
             let custItemsHTML = '';
             let kitItemsHTML = '';
 
-            cart.forEach(item => {
+            snapshotCart.forEach(item => {
                 const lineTotal = (item.price * item.qty).toLocaleString();
                 custItemsHTML += `
                     <div class="p-row">
@@ -1122,8 +1214,8 @@
                 kitItemsHTML += `<div class="p-kit-item">[ ${item.qty} ] &nbsp; ${item.name}</div>`;
             });
 
-            const discountHTML = currentDiscountValue > 0
-                ? `<div class="p-row"><span>ส่วนลดรวม:</span><span>-${currentDiscountValue.toLocaleString()} ₭</span></div>`
+            const discountHTML = discountVal > 0
+                ? `<div class="p-row"><span>ส่วนลดรวม:</span><span>-${discountVal.toLocaleString()} ₭</span></div>`
                 : '';
 
             const customerSlipHTML = `
@@ -1131,7 +1223,7 @@
                     <div class="p-header">2K CAFE</div>
                     ${channelBanner}
                     <div class="p-queue">คิว: ${qCode}</div>
-                    <div class="p-sub">เวลา: ${currentOrderTimeStr}</div>
+                    <div class="p-sub">เวลา: ${timeStr}</div>
                     <div class="p-sub">ผู้ขาย: ${sellerName}</div>
                     <div class="p-line"></div>
                     ${custItemsHTML}
@@ -1139,11 +1231,11 @@
                     ${discountHTML}
                     <div class="p-total">
                         <span>ยอดสุทธิ:</span>
-                        <span>${currentOrderTotal.toLocaleString()} ₭</span>
+                        <span>${totalVal.toLocaleString()} ₭</span>
                     </div>
                     <div class="p-row" style="margin-top:4px; font-size:13px;">
                         <span>ชำระโดย:</span>
-                        <span>${currentOrderMethod}</span>
+                        <span>${methodStr}</span>
                     </div>
                     <div class="p-sub" style="margin-top:10px;">ขอบคุณที่ใช้บริการครับ 🙏</div>
                 </div>
@@ -1154,7 +1246,7 @@
                     <div class="p-sub">[ ใบสั่งบาร์น้ำ ]</div>
                     ${channelBanner}
                     <div class="p-kit-queue">Q: ${qCode}</div>
-                    <div class="p-sub">${currentOrderTimeStr}</div>
+                    <div class="p-sub">${timeStr}</div>
                     <div class="p-line"></div>
                     ${kitItemsHTML}
                 </div>
@@ -1165,41 +1257,79 @@
             return customerSlipHTML + kitchenSlipHTML;
         }
 
+        function triggerSafePrint(printHTML) {
+            const printArea = getEl('printable-area');
+            printArea.innerHTML = printHTML;
+            void printArea.offsetHeight;
+
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    try {
+                        window.print();
+                    } catch (err) {
+                        alert('⚠️ ไม่สามารถเปิดหน้าต่างพิมพ์ได้ กรุณาตรวจสอบบริการพิมพ์ (Print Service / RawBT) บนเครื่องครับ');
+                    }
+                    printGuardTimer = setTimeout(() => {
+                        isProcessingOrder = false;
+                    }, 1500);
+                }, 120);
+            });
+        }
+
         function printAndFinishOrder(mode) {
             if (isProcessingOrder || cart.length === 0) return;
             isProcessingOrder = true;
 
-            const printArea = getEl('printable-area');
-            printArea.innerHTML = buildFreshPrintHTML(mode);
+            const snapshotCart = cart.map(i => ({ ...i }));
+            const qCode = getEl('current-queue').innerText;
+            const sellerName = currentUser ? currentUser.name : 'พนักงาน';
+            const channel = currentChannel;
+            const timeStr = currentOrderTimeStr || new Date().toLocaleString('th-TH');
+            const discountVal = currentDiscountValue;
+            const totalVal = currentOrderTotal;
+            const methodStr = currentOrderMethod;
+
+            const printHTML = buildFreshPrintHTML(
+                mode, snapshotCart, qCode, sellerName, channel, timeStr, discountVal, totalVal, methodStr
+            );
 
             getEl('receipt-modal').style.display = 'none';
-
-            setTimeout(() => {
-                window.print();
-                finalizeOrderState();
-            }, 80);
+            finalizeOrderState(snapshotCart, qCode, sellerName, channel, timeStr, totalVal, methodStr);
+            triggerSafePrint(printHTML);
         }
 
         function completeOrderWithoutPrint() {
             if (isProcessingOrder || cart.length === 0) return;
             isProcessingOrder = true;
+
+            const snapshotCart = cart.map(i => ({ ...i }));
+            const qCode = getEl('current-queue').innerText;
+            const sellerName = currentUser ? currentUser.name : 'พนักงาน';
+            const channel = currentChannel;
+            const timeStr = currentOrderTimeStr || new Date().toLocaleString('th-TH');
+            const totalVal = currentOrderTotal;
+            const methodStr = currentOrderMethod;
+
             getEl('printable-area').innerHTML = '';
             getEl('receipt-modal').style.display = 'none';
-            finalizeOrderState();
+            finalizeOrderState(snapshotCart, qCode, sellerName, channel, timeStr, totalVal, methodStr);
+            resetPrintLock();
         }
 
-        function finalizeOrderState() {
-            if (cart.length > 0) {
+        function finalizeOrderState(snapshotCart, qCode, sellerName, channel, timeStr, totalVal, methodStr) {
+            if (snapshotCart.length > 0) {
                 const now = new Date();
                 const newOrder = {
-                    id: getEl('current-queue').innerText,
+                    uid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    id: qCode,
                     dateStr: getDateStr(now),
-                    time: currentOrderTimeStr || now.toLocaleString('th-TH'),
-                    channel: currentChannel,
-                    method: currentOrderMethod,
-                    seller: currentUser ? currentUser.name : 'ไม่ระบุ',
-                    items: cart.map(i => `${i.qty}x ${i.name}`).join(', '),
-                    total: currentOrderTotal
+                    time: timeStr,
+                    channel: channel,
+                    method: methodStr,
+                    seller: sellerName,
+                    items: snapshotCart.map(i => `${i.qty}x ${i.name}`).join(', '),
+                    rawItems: snapshotCart.map(i => ({ id: i.id, name: i.name, qty: i.qty })),
+                    total: totalVal
                 };
                 orderHistory.unshift(newOrder);
                 try {
@@ -1208,9 +1338,10 @@
                     alert('⚠️ ความจำใกล้เต็ม กรุณาเข้าหน้า Admin แล้วกดปุ่ม "⚡ บีบอัดรูปเก่าเพื่อคืนพื้นที่ว่าง" ครับ');
                 }
 
-                cart.forEach(ci => {
+                snapshotCart.forEach(ci => {
                     const p = menuItems.find(m => m.id === ci.id);
                     if (p) {
+                        p.stock = (parseInt(p.stock) || 0) + 0;
                         p.stock -= ci.qty;
                         if (p.stock < 0) p.stock = 0;
                     }
@@ -1227,23 +1358,21 @@
             currentDiscountValue = 0;
             currentOrderTotal = 0;
             getEl('input-custom-discount').value = '';
-            getEl('printable-area').innerHTML = '';
             setChannel('หน้าร้าน');
-            isProcessingOrder = false;
             initPOS();
         }
 
         function cancelPayment() {
-            getEl('printable-area').innerHTML = '';
+            resetPrintLock();
             getEl('receipt-modal').style.display = 'none';
         }
         
-        // --- Date Range Filter Functions ---
+        // --- Date Range Filter & Void Order Functions ---
         function setReportDateToday() {
             const today = getDateStr(new Date());
             getEl('report-start-date').value = today;
             getEl('report-end-date').value = today;
-            openReportModal();
+            renderReportContent();
         }
 
         function setReportDateYesterday() {
@@ -1252,13 +1381,28 @@
             const yStr = getDateStr(y);
             getEl('report-start-date').value = yStr;
             getEl('report-end-date').value = yStr;
-            openReportModal();
+            renderReportContent();
         }
 
         function setReportDateAll() {
             getEl('report-start-date').value = '';
             getEl('report-end-date').value = '';
-            openReportModal();
+            renderReportContent();
+        }
+
+        function switchReportTab(tabName) {
+            if (tabName === 'voids' && (!currentUser || currentUser.role !== 'admin')) {
+                tabName = 'orders';
+            }
+            activeReportTab = tabName;
+            getEl('report-tab-orders').style.display = tabName === 'orders' ? 'block' : 'none';
+            getEl('report-tab-voids').style.display = tabName === 'voids' ? 'block' : 'none';
+
+            getEl('tab-orders-btn').classList.toggle('active', tabName === 'orders');
+            getEl('tab-voids-btn').classList.toggle('active-danger', tabName === 'voids');
+            getEl('tab-voids-btn').classList.toggle('active', false);
+
+            renderReportContent();
         }
 
         function openReportModal() {
@@ -1271,10 +1415,103 @@
                 endInput.value = today;
                 startInput.dataset.initialized = "true";
             }
-            
-            const startDate = startInput.value;
-            const endDate = endInput.value;
 
+            if (!currentUser || currentUser.role !== 'admin') {
+                activeReportTab = 'orders';
+            }
+            switchReportTab(activeReportTab);
+            getEl('report-modal').style.display = 'flex';
+        }
+
+        function parseOrderItemsForRestock(order) {
+            if (Array.isArray(order.rawItems) && order.rawItems.length > 0) {
+                return order.rawItems;
+            }
+            const parsed = [];
+            if (typeof order.items === 'string' && order.items.trim() !== '') {
+                const parts = order.items.split(',');
+                parts.forEach(part => {
+                    const match = part.trim().match(/^(\d+)x\s+(.+)$/);
+                    if (match) {
+                        const qty = parseInt(match[1]) || 0;
+                        const name = match[2].trim();
+                        if (qty > 0 && name) {
+                            parsed.push({ name, qty });
+                        }
+                    }
+                });
+            }
+            return parsed;
+        }
+
+        function voidSingleOrder(orderIndex) {
+            const canVoid = currentUser && (currentUser.role === 'admin' || allowStaffVoidOrders);
+            if (!canVoid) {
+                alert('⚠️ เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถลบ Order ได้ครับ');
+                return;
+            }
+
+            const targetOrder = orderHistory[orderIndex];
+            if (!targetOrder) return;
+
+            const confirmMsg = `ยืนยันการลบ Order คิว ${targetOrder.id}\nรายการ: ${targetOrder.items}\nยอดสุทธิ: ${(targetOrder.total || 0).toLocaleString()} ₭\n\nระบบจะคืนสต๊อกสินค้าและบันทึกประวัติการลบให้ Admin ตรวจสอบครับ`;
+            if (!confirm(confirmMsg)) return;
+
+            const restockList = parseOrderItemsForRestock(targetOrder);
+            restockList.forEach(ri => {
+                let matchedMenu = null;
+                if (ri.id !== undefined && ri.id !== null) {
+                    matchedMenu = menuItems.find(m => m.id === ri.id);
+                }
+                if (!matchedMenu && ri.name) {
+                    matchedMenu = menuItems.find(m => m.name.trim().toLowerCase() === ri.name.trim().toLowerCase());
+                }
+                if (matchedMenu) {
+                    matchedMenu.stock = (parseInt(matchedMenu.stock) || 0) + (parseInt(ri.qty) || 0);
+                }
+            });
+
+            const now = new Date();
+            const voidRecord = {
+                voidId: `VOID_${Date.now()}`,
+                voidDateStr: getDateStr(now),
+                voidTime: now.toLocaleString('th-TH'),
+                voidedBy: currentUser ? currentUser.name : 'ไม่ระบุ',
+                voidedByRole: currentUser ? currentUser.role : 'staff',
+                orderQueue: targetOrder.id,
+                orderChannel: targetOrder.channel || 'หน้าร้าน',
+                orderTime: targetOrder.time || '-',
+                originalSeller: targetOrder.seller || 'ไม่ระบุ',
+                items: targetOrder.items || '-',
+                total: targetOrder.total || 0
+            };
+
+            voidOrderHistory.unshift(voidRecord);
+            orderHistory.splice(orderIndex, 1);
+
+            try {
+                localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems));
+                localStorage.setItem('cafe_order_history', JSON.stringify(orderHistory));
+                localStorage.setItem('cafe_void_order_history', JSON.stringify(voidOrderHistory));
+            } catch (e) {
+                alert('⚠️ บันทึกข้อมูลลงหน่วยความจำไม่สำเร็จ กรุณาตรวจสอบพื้นที่ว่างครับ');
+            }
+
+            renderMenu();
+            renderReportContent();
+            alert(`✅ ลบ Order คิว ${targetOrder.id} และคืนสต๊อกเรียบร้อยแล้วครับ`);
+        }
+
+        function renderReportContent() {
+            const startDate = getEl('report-start-date').value;
+            const endDate = getEl('report-end-date').value;
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            const canVoid = currentUser && (isAdmin || allowStaffVoidOrders);
+
+            // อัปเดตตัวเลขจำนวนบิลที่ถูกลบทั้งหมด
+            getEl('void-count-badge').innerText = String(voidOrderHistory.length);
+
+            // --- 1. ตารางบิลที่ขายสำเร็จ ---
             const tbody = getEl('history-table-body');
             tbody.innerHTML = '';
             
@@ -1283,46 +1520,47 @@
             let fpTotal = 0;
             let filteredCount = 0;
 
-            if (orderHistory.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="padding: 20px; color: #777;">ยังไม่มีประวัติการขายในระบบ</td></tr>';
-            } else {
-                const filteredHistory = orderHistory.filter(order => {
-                    let oDate = order.dateStr;
-                    if (!oDate && order.time) {
-                        oDate = order.time.split(' ')[0];
-                    }
-                    if (startDate && oDate < startDate) return false;
-                    if (endDate && oDate > endDate) return false;
-                    return true;
-                });
-
-                if (filteredHistory.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="padding: 20px; color: #777;">ไม่พบประวัติการขายในช่วงวันที่เลือก</td></tr>';
-                } else {
-                    filteredHistory.forEach(order => {
-                        filteredCount++;
-                        const amount = order.total || 0;
-                        grandTotal += amount;
-                        if (order.channel === 'Foodpanda') {
-                            fpTotal += amount;
-                        } else {
-                            instoreTotal += amount;
-                        }
-
-                        const sellerName = order.seller || 'ไม่ระบุ';
-
-                        tbody.innerHTML += `
-                            <tr>
-                                <td style="font-size:12px;">${order.time}</td>
-                                <td><b>${order.id}</b><br><span style="font-size:11px;color:#0277bd;">${order.channel}</span></td>
-                                <td style="font-size:12px; font-weight:bold; color:#555;">👤 ${sellerName}</td>
-                                <td style="text-align:left; font-size:12px;">${order.items}</td>
-                                <td style="font-size:11px;">${order.method || '-'}</td>
-                                <td style="font-weight:bold; color:var(--success-green); font-size:14px;">${amount.toLocaleString()} ₭</td>
-                            </tr>
-                        `;
-                    });
+            const indexedOrders = orderHistory.map((order, idx) => ({ order, originalIndex: idx }));
+            const filteredOrders = indexedOrders.filter(({ order }) => {
+                let oDate = order.dateStr;
+                if (!oDate && order.time) {
+                    oDate = order.time.split(' ')[0];
                 }
+                if (startDate && oDate < startDate) return false;
+                if (endDate && oDate > endDate) return false;
+                return true;
+            });
+
+            if (filteredOrders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="padding: 20px; color: #777;">${orderHistory.length === 0 ? 'ยังไม่มีประวัติการขายในระบบ' : 'ไม่พบประวัติการขายในช่วงวันที่เลือก'}</td></tr>`;
+            } else {
+                filteredOrders.forEach(({ order, originalIndex }) => {
+                    filteredCount++;
+                    const amount = order.total || 0;
+                    grandTotal += amount;
+                    if (order.channel === 'Foodpanda') {
+                        fpTotal += amount;
+                    } else {
+                        instoreTotal += amount;
+                    }
+
+                    const sellerName = order.seller || 'ไม่ระบุ';
+                    const voidBtnHtml = canVoid
+                        ? `<button class="delete-item-btn" onclick="voidSingleOrder(${originalIndex})">🗑️ ลบ</button>`
+                        : `<span style="font-size:11px; color:#999;">เฉพาะ Admin</span>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="font-size:12px;">${order.time}</td>
+                            <td><b>${order.id}</b><br><span style="font-size:11px;color:#0277bd;">${order.channel}</span></td>
+                            <td style="font-size:12px; font-weight:bold; color:#555;">👤 ${sellerName}</td>
+                            <td style="text-align:left; font-size:12px;">${order.items}</td>
+                            <td style="font-size:11px;">${order.method || '-'}</td>
+                            <td style="font-weight:bold; color:var(--success-green); font-size:14px;">${amount.toLocaleString()} ₭</td>
+                            <td>${voidBtnHtml}</td>
+                        </tr>
+                    `;
+                });
             }
 
             getEl('report-grand-total').innerText = grandTotal.toLocaleString() + ' ₭';
@@ -1330,7 +1568,45 @@
             getEl('report-fp-total').innerText = fpTotal.toLocaleString() + ' ₭';
             getEl('report-order-count').innerText = filteredCount + ' บิล';
 
-            getEl('report-modal').style.display = 'flex';
+            // --- 2. ตารางประวัติการลบ Order (Admin) ---
+            if (isAdmin) {
+                const voidTbody = getEl('void-history-table-body');
+                voidTbody.innerHTML = '';
+
+                let voidSum = 0;
+                let voidFilteredCount = 0;
+
+                const filteredVoids = voidOrderHistory.filter(v => {
+                    const vDate = v.voidDateStr || (v.voidTime ? v.voidTime.split(' ')[0] : '');
+                    if (startDate && vDate < startDate) return false;
+                    if (endDate && vDate > endDate) return false;
+                    return true;
+                });
+
+                if (filteredVoids.length === 0) {
+                    voidTbody.innerHTML = `<tr><td colspan="6" style="padding: 20px; color: #777;">${voidOrderHistory.length === 0 ? 'ยังไม่มีประวัติการลบ Order' : 'ไม่พบประวัติการลบ Order ในช่วงวันที่เลือก'}</td></tr>`;
+                } else {
+                    filteredVoids.forEach(v => {
+                        voidFilteredCount++;
+                        const vAmount = v.total || 0;
+                        voidSum += vAmount;
+
+                        voidTbody.innerHTML += `
+                            <tr style="background:#fffafa;">
+                                <td style="font-size:12px; color:#b71c1c; font-weight:bold;">${v.voidTime}</td>
+                                <td style="font-size:12px; font-weight:bold; color:#333;">🗑️ ${v.voidedBy}</td>
+                                <td><b>${v.orderQueue}</b><br><span style="font-size:11px;color:#666;">${v.orderChannel}</span></td>
+                                <td style="font-size:12px; color:#555;">👤 ${v.originalSeller}<br><span style="font-size:10px; color:#888;">${v.orderTime}</span></td>
+                                <td style="text-align:left; font-size:12px;">${v.items}</td>
+                                <td style="font-weight:bold; color:var(--danger-red); font-size:14px;">-${vAmount.toLocaleString()} ₭</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                getEl('report-void-total').innerText = voidSum.toLocaleString() + ' ₭';
+                getEl('report-void-count').innerText = String(voidFilteredCount);
+            }
         }
 
         function clearOrderHistory() {
@@ -1339,9 +1615,19 @@
                 queueNumber = 1;
                 localStorage.removeItem('cafe_order_history');
                 localStorage.setItem('cafe_queue_num', '1');
-                openReportModal();
+                renderReportContent();
                 updateQueueDisplay();
                 alert('ล้างประวัติการขายและรีเซ็ตคิวเรียบร้อยแล้ว!');
+            }
+        }
+
+        function clearVoidHistory() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            if (confirm('คุณต้องการล้างประวัติการลบ Order ทั้งหมดใช่หรือไม่?')) {
+                voidOrderHistory = [];
+                localStorage.removeItem('cafe_void_order_history');
+                renderReportContent();
+                alert('ล้างประวัติการลบ Order เรียบร้อยแล้ว!');
             }
         }
 
@@ -1350,6 +1636,7 @@
             if (!currentUser || currentUser.role !== 'admin') return;
             getEl('input-hh-discount').value = happyHourDiscountAmount;
             getEl('input-hh-start').value = happyHourStartHour;
+            getEl('input-allow-staff-void').checked = allowStaffVoidOrders;
             renderMenuEditorRows();
             updateStorageMeter();
             getEl('menu-edit-modal').style.display = 'flex';
@@ -1407,6 +1694,7 @@
         async function saveEditedMenuData() {
             const newDiscount = parseInt(getEl('input-hh-discount').value);
             const newStart = parseInt(getEl('input-hh-start').value);
+            allowStaffVoidOrders = getEl('input-allow-staff-void').checked;
 
             if (!isNaN(newDiscount) && newDiscount >= 0) {
                 happyHourDiscountAmount = newDiscount;
@@ -1416,6 +1704,7 @@
                 happyHourStartHour = newStart;
                 localStorage.setItem('cafe_hh_start', happyHourStartHour);
             }
+            localStorage.setItem('cafe_allow_staff_void', JSON.stringify(allowStaffVoidOrders));
 
             syncCurrentEditorInputsToMemory();
 
