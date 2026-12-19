@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>2K Cafe - POS System (Thermal Print + Custom Category Icons)</title>
+    <title>2K Cafe - POS System (Foodpanda +35% GP Calc)</title>
     <style>
         :root {
             --bg-color: #f8f9fa;
@@ -18,6 +18,7 @@
             --success-green: #2e7d32;
             --info-blue: #0277bd;
             --danger-red: #c62828;
+            --fp-pink: #d70f64;
             --printer-width: 58mm;
         }
 
@@ -115,7 +116,7 @@
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
             gap: 15px;
             align-content: start;
         }
@@ -130,7 +131,7 @@
             flex-direction: column;
             position: relative;
             transition: transform 0.1s;
-            height: 215px;
+            height: 220px;
         }
         .menu-item:active { transform: scale(0.96); border-color: var(--accent-gold); }
         .menu-item.out-of-stock { opacity: 0.5; cursor: not-allowed; filter: grayscale(80%); }
@@ -141,10 +142,12 @@
         
         .menu-item-img {
             width: 100%;
-            height: 115px;
-            min-height: 115px;
+            height: 122px;
+            min-height: 122px;
             object-fit: cover;
+            object-position: center;
             background-color: #f1f3f5;
+            display: block;
         }
         .menu-item-info {
             padding: 8px 10px;
@@ -171,7 +174,7 @@
 
         /* Cart Section */
         .cart-section {
-            width: 370px;
+            width: 380px;
             flex-shrink: 0;
             background: white;
             border-left: 1px solid var(--border-color);
@@ -182,6 +185,12 @@
         .cart-header { padding: 10px 15px; background: var(--primary-dark); color: white; display: flex; justify-content: space-between; align-items: center; }
         .cart-header h2 { font-size: 17px; }
         .queue-display { color: var(--accent-gold); font-size: 15px; font-weight: bold; }
+
+        /* Channel Switcher */
+        .channel-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 12px; background: #f4f5f7; border-bottom: 1px solid var(--border-color); }
+        .channel-btn { padding: 8px; border-radius: 7px; border: 1px solid #ccc; background: #fff; font-weight: bold; font-size: 13px; cursor: pointer; }
+        .channel-btn.active-walkin { background: var(--primary-dark); color: var(--accent-gold); border-color: var(--primary-dark); }
+        .channel-btn.active-fp { background: var(--fp-pink); color: #fff; border-color: var(--fp-pink); }
 
         .cart-items { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 15px; }
         .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--border-color); gap: 8px; }
@@ -211,33 +220,41 @@
         .auto-hh-tag { background: #ff9800; color: white; padding: 5px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; }
 
         .cart-summary { padding: 10px 15px; background: #fafafa; }
-        .summary-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; color: #555; }
-        .summary-row.total { font-size: 20px; font-weight: bold; color: var(--primary-dark); margin-top: 6px; padding-top: 6px; border-top: 2px solid var(--border-color); }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13.5px; color: #555; }
+        .summary-row.total { font-size: 19px; font-weight: bold; color: var(--primary-dark); margin-top: 6px; padding-top: 6px; border-top: 2px solid var(--border-color); }
+        .fp-breakdown { background: #fff0f6; border: 1px solid #f8bbd0; border-radius: 7px; padding: 7px 10px; margin-top: 6px; font-size: 12.5px; }
 
         .payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 15px 15px 15px; background: #fafafa; }
         .pay-btn { padding: 14px 10px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; color: white; }
         .pay-btn:active { opacity: 0.85; transform: scale(0.98); }
         .btn-cash { background-color: var(--success-green); }
         .btn-qr { background-color: var(--info-blue); }
+        .btn-fp { grid-column: 1 / -1; background-color: var(--fp-pink); }
 
         /* Modals & Others */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; padding: 10px; }
         .modal-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 450px; max-width: 100%; }
-        .report-box { width: 1120px; max-width: 100%; }
-        .menu-edit-box { width: 1050px; max-width: 100%; }
+        .report-box { width: 1180px; max-width: 100%; }
+        .menu-edit-box { width: 1120px; max-width: 100%; }
         .staff-edit-box { width: 850px; max-width: 100%; }
 
-        .table-responsive-wrap { max-height: 340px; overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-color); border-radius: 6px; margin-top: 5px; }
-        .menu-table { width: 100%; min-width: 720px; border-collapse: collapse; }
-        .menu-table th, .menu-table td { border: 1px solid var(--border-color); padding: 8px; text-align: center; font-size: 13px; }
-        .menu-table input[type="text"], .menu-table input[type="number"], .menu-table input[type="password"], .menu-table select { width: 100%; padding: 8px 6px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; }
-        .admin-img-preview { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: #eee; }
-        .custom-upload-btn { background-color: #e9ecef; border: 1px solid #ced4da; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; display: inline-block; margin-top: 2px; }
+        .table-responsive-wrap { max-height: 350px; overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-color); border-radius: 6px; margin-top: 5px; }
+        .menu-table { width: 100%; min-width: 820px; border-collapse: collapse; }
+        .menu-table th, .menu-table td { border: 1px solid var(--border-color); padding: 7px 6px; text-align: center; font-size: 13px; vertical-align: middle; }
+        .menu-table input[type="text"], .menu-table input[type="number"], .menu-table input[type="password"], .menu-table select { width: 100%; padding: 7px 6px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13.5px; }
+        .admin-img-preview { width: 46px; height: 46px; object-fit: cover; border-radius: 4px; background: #eee; }
+        .custom-upload-btn { background-color: #e9ecef; border: 1px solid #ced4da; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; display: inline-block; margin-top: 3px; font-weight: bold; }
+        .ai-img-btn { background-color: #6a1b9a; color: #fff; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; margin-top: 3px; font-weight: bold; }
+        .ai-img-btn:disabled { opacity: 0.55; cursor: wait; }
+        .move-btn { background: #eceff1; border: 1px solid #b0bec5; color: #263238; padding: 3px 7px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold; }
+        .move-btn:active { background: var(--accent-gold); color: #fff; }
+        .move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .sort-tool-btn { background: #37474f; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: bold; }
 
-        .category-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin: 10px 0 14px; }
-        .category-icon-card { border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 6px; }
+        .category-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; margin: 10px 0 8px; }
+        .category-icon-card { border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 7px; }
         .category-icon-top { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 13px; }
-        .category-icon-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .category-icon-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
         .close-btn { width: 100%; padding: 13px; background: var(--primary-dark); color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 12px; font-size: 15px; font-weight: bold; }
         .save-menu-btn { background: var(--success-green); margin-top: 15px;}
@@ -270,13 +287,12 @@
         .date-filter-btn { padding: 8px 12px; background: #fff; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
         .date-filter-btn:active { background: var(--accent-gold); color: white; border-color: var(--accent-gold); }
 
-        /* Responsive */
         @media (max-width: 1024px) {
             header { padding: 8px 15px; font-size: 18px; }
             .cart-section { width: 330px; }
             .menu-section { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; padding: 12px; }
-            .menu-item-img { height: 100px; min-height: 100px; }
-            .menu-item { height: 200px; }
+            .menu-item-img { height: 106px; min-height: 106px; }
+            .menu-item { height: 205px; }
         }
 
         @media (max-width: 760px) {
@@ -288,58 +304,19 @@
                 border-left: none;
                 border-top: 2px solid var(--accent-gold);
             }
-            .cart-header { padding: 6px 15px; }
-            .cart-summary { padding: 6px 15px; }
-            .summary-row.total { font-size: 18px; margin-top: 4px; padding-top: 4px; }
-            .payment-methods { padding: 0 15px 10px 15px; }
-            .pay-btn { padding: 11px 8px; font-size: 14px; }
         }
 
         /* Thermal Print Media Styles (58mm) */
         #printable-area { display: none; }
 
         @media print {
-            @page {
-                size: 58mm auto;
-                margin: 0mm;
-            }
-            html, body {
-                width: 58mm !important;
-                min-width: 58mm !important;
-                max-width: 58mm !important;
-                height: auto !important;
-                overflow: visible !important;
-                background: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            body > *:not(#printable-area) {
-                display: none !important;
-            }
-            #printable-area {
-                display: block !important;
-                width: 54mm !important;
-                margin: 0 auto !important;
-                padding: 2mm 1mm !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-            }
-            #printable-area * {
-                color: #000000 !important;
-                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Noto Sans Lao' !important;
-                line-height: 1.35 !important;
-            }
-            .print-slip-box {
-                width: 100%;
-                padding-bottom: 4mm;
-            }
-            .print-page-break {
-                page-break-after: always;
-                break-after: page;
-                border-bottom: 2px dashed #000;
-                margin-bottom: 5mm;
-                padding-bottom: 5mm;
-            }
+            @page { size: 58mm auto; margin: 0mm; }
+            html, body { width: 58mm !important; min-width: 58mm !important; max-width: 58mm !important; height: auto !important; overflow: visible !important; background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+            body > *:not(#printable-area) { display: none !important; }
+            #printable-area { display: block !important; width: 54mm !important; margin: 0 auto !important; padding: 2mm 1mm !important; background: #ffffff !important; color: #000000 !important; }
+            #printable-area * { color: #000000 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Noto Sans Lao' !important; line-height: 1.35 !important; }
+            .print-slip-box { width: 100%; padding-bottom: 4mm; }
+            .print-page-break { page-break-after: always; break-after: page; border-bottom: 2px dashed #000; margin-bottom: 5mm; padding-bottom: 5mm; }
             .p-header { text-align: center; font-size: 20px; font-weight: 900; margin-bottom: 2px; }
             .p-sub { text-align: center; font-size: 13px; font-weight: bold; margin-bottom: 2px; }
             .p-queue { text-align: center; font-size: 24px; font-weight: 900; margin: 6px 0; border: 2px solid #000; padding: 3px 0; }
@@ -398,6 +375,11 @@
                 <div class="queue-display">คิว: <span id="current-queue">A001</span></div>
             </div>
 
+            <div class="channel-bar">
+                <button type="button" class="channel-btn active-walkin" id="btn-ch-walkin" onclick="setOrderChannel('walkin')">🏪 หน้าร้าน</button>
+                <button type="button" class="channel-btn" id="btn-ch-fp" onclick="setOrderChannel('foodpanda')">🐼 Foodpanda (<span id="fp-markup-label">+35%</span>)</button>
+            </div>
+
             <div class="cart-items" id="cart-container"></div>
 
             <div class="discount-section">
@@ -408,16 +390,24 @@
 
             <div class="cart-summary">
                 <div class="summary-row"><span>จำนวนสินค้า:</span><span id="total-qty">0 รายการ</span></div>
-                <div class="summary-row"><span>รวมเป็นเงิน:</span><span id="sub-total">0 ₭</span></div>
+                <div class="summary-row"><span id="sub-total-label">รวมเป็นเงิน:</span><span id="sub-total">0 ₭</span></div>
                 <div class="summary-row" style="color: #d32f2f; display: none;" id="discount-row">
                     <span>ส่วนลดรวม:</span><span id="discount-total">-0 ₭</span>
                 </div>
-                <div class="summary-row total"><span>ยอดสุทธิ:</span><span id="total-price">0 ₭</span></div>
+                <div class="summary-row total"><span id="total-label">ยอดสุทธิ:</span><span id="total-price">0 ₭</span></div>
+                <div class="fp-breakdown" id="fp-breakdown-box" style="display: none;">
+                    <div class="summary-row" style="color:#ad1457;font-weight:bold;"><span>หัก GP (<span id="fp-gp-pct-display">30</span>%):</span><span id="fp-gp-amt">-0 ₭</span></div>
+                    <div class="summary-row" style="color:#1b5e20;font-weight:900;font-size:13.5px;"><span>ยอดโอนเข้า (Payout):</span><span id="fp-payout-amt">0 ₭</span></div>
+                    <div class="summary-row" style="color:#555;margin-bottom:0;"><span>ต่างจากราคาตั้งต้น:</span><span id="fp-diff-amt">0 ₭</span></div>
+                </div>
             </div>
             
-            <div class="payment-methods">
+            <div class="payment-methods" id="walkin-pay-buttons">
                 <button class="pay-btn btn-cash" onclick="processPayment('เงินสด')">💵 เงินสด / ยืนยัน</button>
                 <button class="pay-btn btn-qr" onclick="processPayment('QR Code')" id="btn-qr-pay">📱 ชำระด้วย QR</button>
+            </div>
+            <div class="payment-methods" id="fp-pay-buttons" style="display: none;">
+                <button class="pay-btn btn-fp" onclick="processPayment('Foodpanda')">🐼 ยืนยันบิล Foodpanda</button>
             </div>
         </div>
     </div>
@@ -428,7 +418,7 @@
             <h3 style="text-align: center; margin-bottom: 12px; color: #333;">👁️ ตรวจสอบความถูกต้องของบิล (เครื่องพิมพ์ 58mm)</h3>
             <div class="preview-flex-container">
                 <div class="receipt-preview-area" id="preview-box-cust">
-                    <div class="preview-title" style="font-size:14px; text-align:center; border-bottom:1px solid #ccc; padding-bottom:3px; margin-bottom:5px;">[ ใบเสร็จลูกค้า ]</div>
+                    <div class="preview-title" style="font-size:14px; text-align:center; border-bottom:1px solid #ccc; padding-bottom:3px; margin-bottom:5px;">[ ใบเสร็จ / บิลสรุป ]</div>
                     <div class="preview-title">2K CAFE</div>
                     <div style="text-align: center; font-size: 22px; font-weight: bold; margin: 6px 0; border: 2px solid #000; padding: 2px;">คิว: <span id="cust-preview-queue"></span></div>
                     <div style="text-align: center; font-size: 12px; font-weight: bold;" id="cust-preview-time"></div>
@@ -438,6 +428,7 @@
                     <div class="preview-line"></div>
                     <div id="cust-preview-discount-area"></div>
                     <div class="preview-item" style="font-size: 17px; border-top: 2px solid #000; padding-top: 4px;"><strong>ยอดสุทธิ:</strong><strong id="cust-preview-total"></strong></div>
+                    <div id="cust-preview-fp-area"></div>
                     <div class="preview-item" style="font-size: 13px;"><span>ชำระโดย:</span><span id="cust-preview-method"></span></div>
                     <div style="text-align:center; margin-top:10px; font-size:12px; font-weight:bold;">ขอบคุณที่ใช้บริการครับ 🙏</div>
                 </div>
@@ -454,7 +445,7 @@
             <button class="close-btn" id="btn-print-both" style="background: var(--accent-gold); color: var(--primary-dark); font-size: 16px;" onclick="printAndFinishOrder('both')">🖨️ พิมพ์ทั้ง 2 ใบ & จบบิล (ตัดสต๊อก)</button>
             
             <div style="display: flex; gap: 8px; margin-top: 8px;">
-                <button class="close-btn" id="btn-print-cust" style="margin-top:0; background: #0277bd; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('cust')">🧾 พิมพ์เฉพาะใบเสร็จลูกค้า</button>
+                <button class="close-btn" id="btn-print-cust" style="margin-top:0; background: #0277bd; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('cust')">🧾 พิมพ์เฉพาะใบเสร็จ</button>
                 <button class="close-btn" id="btn-print-kit" style="margin-top:0; background: #00897b; font-size: 13px; padding: 11px;" onclick="printAndFinishOrder('kit')">🍹 พิมพ์เฉพาะใบสั่งบาร์น้ำ</button>
             </div>
 
@@ -471,7 +462,6 @@
     <div class="modal" id="staff-edit-modal">
         <div class="modal-box staff-edit-box">
             <h2>👥 จัดการบัญชีพนักงานและรหัสผ่าน (Admin)</h2>
-            <p style="font-size: 13px; color: #666; margin-top: 4px;">ตั้งค่า ID เข้าระบบ, รหัสผ่าน, ชื่อที่แสดงในใบเสร็จ และสิทธิ์การใช้งาน</p>
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0; flex-wrap: wrap; gap: 8px;">
                 <button class="add-item-btn" onclick="addNewStaffRow()">➕ เพิ่มพนักงานใหม่</button>
                 <span style="font-size: 12px; color: var(--danger-red); font-weight: bold;">* บัญชี Admin หลักจะไม่สามารถลบได้</span>
@@ -498,7 +488,7 @@
     <!-- Menu & Config Edit Modal -->
     <div class="modal" id="menu-edit-modal">
         <div class="modal-box menu-edit-box">
-            <h2>⚙️ จัดการสินค้า, ไอคอนหมวดหมู่, สิทธิ์ลบ Order & Happy Hour (Admin)</h2>
+            <h2>⚙️ จัดการสินค้า, Foodpanda GP, ลำดับรูป, หมวดหมู่ & Happy Hour (Admin)</h2>
 
             <div class="storage-bar-wrap" style="margin-top: 12px;">
                 <div style="font-size: 13px; font-weight: bold; color: #333;">
@@ -514,14 +504,28 @@
                 </div>
             </div>
 
+            <div style="background: #fce4ec; border: 1px solid #f48fb1; padding: 12px 15px; border-radius: 8px; margin: 10px 0; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                <div style="font-weight: bold; color: #ad1457; font-size: 14px;">🐼 Foodpanda GP Calculator:</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="font-size: 13px; font-weight: bold;">บวกเพิ่มราคาขาย (%):</label>
+                    <input type="number" id="input-fp-markup" min="0" max="200" style="width: 85px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; text-align: right; font-weight: bold;">
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="font-size: 13px; font-weight: bold;">GP ที่ถูกหัก (%):</label>
+                    <input type="number" id="input-fp-gp" min="0" max="95" style="width: 85px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; text-align: right; font-weight: bold;">
+                </div>
+            </div>
+
             <div style="background: #f3e5f5; border: 1px solid #ce93d8; padding: 12px 15px; border-radius: 8px; margin: 10px 0;">
-                <div style="font-weight: bold; color: #6a1b9a; font-size: 14px; margin-bottom: 4px;">🗂️ จัดการไอคอนหมวดหมู่ (อัปโหลดรูปเองได้)</div>
-                <div style="font-size: 12px; color: #555; margin-bottom: 6px;">ค่าเริ่มต้น: Hamburger (🍔), พิซซ่า (🍕), อาหาร (🍽️), เครื่องดื่ม (☕), ของหวาน (🍰)</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
+                    <div style="font-weight: bold; color: #6a1b9a; font-size: 14px;">🗂️ จัดการหมวดหมู่ & ไอคอน</div>
+                    <button type="button" class="date-filter-btn" style="padding: 5px 10px; font-size: 12px;" onclick="restoreDefaultCategories()">↩️ กู้คืนหมวดหมู่ตั้งต้น</button>
+                </div>
                 <div class="category-icon-grid" id="category-icon-editor"></div>
             </div>
             
             <div style="background: #fff8e1; border: 1px solid #ffe082; padding: 12px 15px; border-radius: 8px; margin: 10px 0; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
-                <div style="font-weight: bold; color: #b78103; font-size: 14px;">🏷️ Happy Hour:</div>
+                <div style="font-weight: bold; color: #b78103; font-size: 14px;">🏷️ Happy Hour (หน้าร้าน):</div>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <label style="font-size: 13px; font-weight: bold;">ส่วนลด (กีบ/แก้ว):</label>
                     <input type="number" id="input-hh-discount" style="width: 110px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; text-align: right; font-weight: bold;">
@@ -537,35 +541,34 @@
             <div style="background: #fbe9e7; border: 1px solid #ffab91; padding: 10px 15px; border-radius: 8px; margin: 10px 0;">
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold; color: #bf360c; cursor: pointer;">
                     <input type="checkbox" id="input-allow-staff-void" style="width: 18px; height: 18px;">
-                    อนุญาตให้พนักงานขาย (Staff) ลบ Order ในหน้าประวัติบิลได้ (บันทึกประวัติให้ Admin ตรวจ)
+                    อนุญาตให้พนักงานขาย (Staff) ลบ Order ในหน้าประวัติบิลได้
                 </label>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0; flex-wrap: wrap; gap: 8px;">
-                <button class="add-item-btn" onclick="addNewMenuRow()">➕ เพิ่มเมนูสินค้าใหม่</button>
-                <span style="font-size: 12px; color: #2e7d32; font-weight: bold;">✨ ย่อขนาดรูปอัตโนมัติ</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="add-item-btn" onclick="addNewMenuRow()">➕ เพิ่มเมนูสินค้าใหม่</button>
+                    <button type="button" class="ai-img-btn" style="padding:10px 14px; font-size:13px;" id="btn-ai-all" onclick="fetchAllMissingAIImages()">✨ AI หารูปให้เมนูที่ยังไม่มีรูป</button>
+                    <button type="button" class="sort-tool-btn" onclick="sortMenuByCategory()">🗂️ เรียงตามหมวดหมู่</button>
+                    <button type="button" class="sort-tool-btn" onclick="sortMenuByName()">🔤 เรียง ก-ฮ / A-Z</button>
+                </div>
+                <span style="font-size: 12px; color: #2e7d32; font-weight: bold;">↕️ กด ▲ ▼ เพื่อจัดลำดับรูปหน้าขาย</span>
             </div>
 
-            <datalist id="category-options">
-                <option value="Hamburger">
-                <option value="พิซซ่า">
-                <option value="อาหาร">
-                <option value="เครื่องดื่ม">
-                <option value="ของหวาน">
-                <option value="ท็อปปิ้ง">
-            </datalist>
+            <datalist id="category-options"></datalist>
 
             <div class="table-responsive-wrap">
                 <table class="menu-table">
                     <thead style="position: sticky; top: 0; background: #fff; z-index: 10;">
                         <tr>
-                            <th style="width: 22%;">ชื่อเมนู</th>
-                            <th style="width: 18%; background-color: #f3e5f5;">🗂️ หมวดหมู่</th>
-                            <th style="width: 14%;">ราคา (₭)</th>
-                            <th style="width: 12%; background-color: #e3f2fd;">📦 สต๊อก</th>
-                            <th style="width: 10%; background-color: #fff3e0;">🏷️ ร่วม HH</th>
-                            <th style="width: 16%;">รูปภาพ</th>
-                            <th style="width: 8%;">ลบ</th>
+                            <th style="width: 9%; background-color: #eceff1;">↕️ ลำดับ</th>
+                            <th style="width: 20%;">ชื่อเมนู</th>
+                            <th style="width: 16%; background-color: #f3e5f5;">🗂️ หมวดหมู่</th>
+                            <th style="width: 12%;">ราคา (₭)</th>
+                            <th style="width: 10%; background-color: #e3f2fd;">📦 สต๊อก</th>
+                            <th style="width: 8%; background-color: #fff3e0;">🏷️ HH</th>
+                            <th style="width: 19%;">รูปภาพ</th>
+                            <th style="width: 6%;">ลบ</th>
                         </tr>
                     </thead>
                     <tbody id="menu-editor-rows"></tbody>
@@ -580,7 +583,7 @@
     <div class="modal" id="report-modal">
         <div class="modal-box report-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                <h2>📊 สรุปรายงานยอดขาย & ประวัติบิล</h2>
+                <h2>📊 สรุปรายงานยอดขาย & ยอดโอน Foodpanda</h2>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <button id="clear-void-log-btn" onclick="clearVoidHistory()" style="display:none; background: #e65100; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">🧹 ล้างประวัติการลบ (Admin)</button>
                     <button id="clear-history-btn" onclick="clearOrderHistory()" style="display:none; background: var(--danger-red); color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">🧹 ล้างประวัติการขาย (Admin)</button>
@@ -603,14 +606,22 @@
             </div>
 
             <div id="report-tab-orders">
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 15px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-bottom: 15px;">
                     <div style="background:#e8f5e9; padding:12px; border-radius:8px; border:1px solid #a5d6a7;">
-                        <div style="font-size:12px; color:#2e7d32; font-weight:bold;">💰 ยอดขายรวม</div>
-                        <div style="font-size:20px; font-weight:bold; color:#1b5e20; margin-top:4px;" id="report-grand-total">0 ₭</div>
+                        <div style="font-size:12px; color:#2e7d32; font-weight:bold;">🏪 ยอดหน้าร้านรวม</div>
+                        <div style="font-size:19px; font-weight:bold; color:#1b5e20; margin-top:4px;" id="report-walkin-total">0 ₭</div>
+                    </div>
+                    <div style="background:#fce4ec; padding:12px; border-radius:8px; border:1px solid #f48fb1;">
+                        <div style="font-size:12px; color:#ad1457; font-weight:bold;">🐼 ยอดโอน Foodpanda (Payout)</div>
+                        <div style="font-size:19px; font-weight:bold; color:#880e4f; margin-top:4px;" id="report-fp-payout">0 ₭</div>
                     </div>
                     <div style="background:#fff3e0; padding:12px; border-radius:8px; border:1px solid #ffe0b2;">
-                        <div style="font-size:12px; color:#e65100; font-weight:bold;">🧾 จำนวนบิล</div>
-                        <div style="font-size:20px; font-weight:bold; color:#bf360c; margin-top:4px;" id="report-order-count">0 บิล</div>
+                        <div style="font-size:12px; color:#e65100; font-weight:bold;">📉 ค่า GP ที่ถูกหักรวม</div>
+                        <div style="font-size:19px; font-weight:bold; color:#bf360c; margin-top:4px;" id="report-fp-gp">0 ₭</div>
+                    </div>
+                    <div style="background:#e3f2fd; padding:12px; border-radius:8px; border:1px solid #90caf9;">
+                        <div style="font-size:12px; color:#0277bd; font-weight:bold;">💰 เงินเข้าสุทธิรวม (หน้าร้าน+โอน)</div>
+                        <div style="font-size:19px; font-weight:bold; color:#01579b; margin-top:4px;" id="report-grand-total">0 ₭</div>
                     </div>
                 </div>
 
@@ -618,13 +629,14 @@
                     <table class="menu-table">
                         <thead style="position: sticky; top: 0; background: #fff; z-index: 5;">
                             <tr>
-                                <th style="width: 18%;">วัน/เวลา</th>
-                                <th style="width: 10%;">คิว</th>
-                                <th style="width: 15%;">ผู้รับออเดอร์</th>
-                                <th style="width: 29%;">รายการสินค้า</th>
-                                <th style="width: 9%;">ชำระโดย</th>
-                                <th style="width: 11%;">ยอดสุทธิ (₭)</th>
-                                <th style="width: 8%;">ลบ</th>
+                                <th style="width: 15%;">วัน/เวลา</th>
+                                <th style="width: 8%;">คิว</th>
+                                <th style="width: 11%;">ช่องทาง</th>
+                                <th style="width: 24%;">รายการสินค้า</th>
+                                <th style="width: 12%;">ราคาบิล (₭)</th>
+                                <th style="width: 11%;">หัก GP (₭)</th>
+                                <th style="width: 12%;">โอนเข้า/สุทธิ</th>
+                                <th style="width: 7%;">ลบ</th>
                             </tr>
                         </thead>
                         <tbody id="history-table-body"></tbody>
@@ -661,17 +673,23 @@
     <script>
         let happyHourDiscountAmount = 3000;
         let happyHourStartHour = 18;
+        let fpMarkupPercent = 35;
+        let fpGpPercent = 30;
         let allowStaffVoidOrders = false;
+        let currentChannel = 'walkin'; // 'walkin' | 'foodpanda'
 
         const defaultUsersDatabase = [
             { id: 'admin', pass: '5111991', name: 'คุณเจ้าของร้าน (Admin)', role: 'admin' },
             { id: 'tun', pass: '1234', name: 'คุณตุน (พนักงาน)', role: 'staff' }
         ];
 
+        const baseDefaultCategories = ['Hamburger', 'พิซซ่า', 'อาหาร', 'เครื่องดื่ม', 'ของหวาน'];
+
         let usersDatabase = [];
         let tempStaffList = [];
         let menuItems = [];
         let customCategoryIcons = {};
+        let deletedCategories = [];
         let cart = [];
         let orderHistory = [];
         let voidOrderHistory = [];
@@ -680,9 +698,12 @@
         let currentUser = null;
         let selectedCategory = 'ทั้งหมด';
         
+        let currentBaseSubTotal = 0;
         let currentSubTotal = 0;
         let currentDiscountValue = 0;
         let currentOrderTotal = 0;
+        let currentFpGpAmount = 0;
+        let currentFpPayoutAmount = 0;
         let currentOrderMethod = '';
         let currentOrderTimeStr = '';
         let isProcessingOrder = false;
@@ -691,13 +712,13 @@
         const placeholderSVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='%23ccc'><path d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/></svg>";
 
         const defaultMenuItems = [
-            { id: 1, name: 'Premium Matcha', category: 'เครื่องดื่ม', price: 45000, stock: 100, image: '', isHH: false },
-            { id: 2, name: 'Signature Cocoa', category: 'เครื่องดื่ม', price: 40000, stock: 100, image: '', isHH: false },
-            { id: 3, name: 'Americano (Iced)', category: 'เครื่องดื่ม', price: 35000, stock: 100, image: '', isHH: false },
-            { id: 4, name: 'Beef Burger', category: 'Hamburger', price: 65000, stock: 50, image: '', isHH: false },
-            { id: 5, name: 'Neapolitan Pizza', category: 'พิซซ่า', price: 110000, stock: 30, image: '', isHH: false },
-            { id: 6, name: 'Crispy Fried Chicken', category: 'อาหาร', price: 55000, stock: 50, image: '', isHH: false },
-            { id: 7, name: 'Egg Tart', category: 'ของหวาน', price: 25000, stock: 50, image: '', isHH: false }
+            { id: 1, name: 'Premium Matcha', category: 'เครื่องดื่ม', price: 45000, stock: 100, image: '', isHH: false, sortOrder: 0 },
+            { id: 2, name: 'Signature Cocoa', category: 'เครื่องดื่ม', price: 40000, stock: 100, image: '', isHH: false, sortOrder: 1 },
+            { id: 3, name: 'Americano (Iced)', category: 'เครื่องดื่ม', price: 35000, stock: 100, image: '', isHH: false, sortOrder: 2 },
+            { id: 4, name: 'Beef Burger', category: 'Hamburger', price: 65000, stock: 50, image: '', isHH: false, sortOrder: 3 },
+            { id: 5, name: 'Neapolitan Pizza', category: 'พิซซ่า', price: 110000, stock: 30, image: '', isHH: false, sortOrder: 4 },
+            { id: 6, name: 'Crispy Fried Chicken', category: 'อาหาร', price: 55000, stock: 50, image: '', isHH: false, sortOrder: 5 },
+            { id: 7, name: 'Egg Tart', category: 'ของหวาน', price: 25000, stock: 50, image: '', isHH: false, sortOrder: 6 }
         ];
 
         const getEl = (id) => document.getElementById(id);
@@ -707,10 +728,7 @@
             if (savedUsers && savedUsers !== "undefined" && savedUsers !== "[]") {
                 try {
                     const parsed = JSON.parse(savedUsers);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        usersDatabase = parsed;
-                        return;
-                    }
+                    if (Array.isArray(parsed) && parsed.length > 0) { usersDatabase = parsed; return; }
                 } catch (e) {}
             }
             usersDatabase = JSON.parse(JSON.stringify(defaultUsersDatabase));
@@ -738,16 +756,27 @@
 
         function resetPrintLock() {
             isProcessingOrder = false;
-            if (printGuardTimer) {
-                clearTimeout(printGuardTimer);
-                printGuardTimer = null;
-            }
+            if (printGuardTimer) { clearTimeout(printGuardTimer); printGuardTimer = null; }
             getEl('printable-area').innerHTML = '';
         }
+        window.onafterprint = () => resetPrintLock();
 
-        window.onafterprint = () => {
-            resetPrintLock();
-        };
+        function setOrderChannel(ch) {
+            currentChannel = ch;
+            getEl('btn-ch-walkin').className = `channel-btn ${ch === 'walkin' ? 'active-walkin' : ''}`;
+            getEl('btn-ch-fp').className = `channel-btn ${ch === 'foodpanda' ? 'active-fp' : ''}`;
+            getEl('walkin-pay-buttons').style.display = ch === 'walkin' ? 'grid' : 'none';
+            getEl('fp-pay-buttons').style.display = ch === 'foodpanda' ? 'grid' : 'none';
+            renderMenu();
+            renderCart();
+        }
+
+        function getDisplayPrice(basePrice) {
+            if (currentChannel === 'foodpanda') {
+                return Math.round(basePrice * (1 + fpMarkupPercent / 100));
+            }
+            return basePrice;
+        }
 
         function updateStorageMeter() {
             let totalBytes = 0;
@@ -756,8 +785,7 @@
             }
             const mb = (totalBytes / (1024 * 1024)).toFixed(2);
             const percent = Math.min(100, Math.round((totalBytes / (5 * 1024 * 1024)) * 100));
-            const textEl = getEl('storage-text');
-            const fillEl = getEl('storage-bar-fill');
+            const textEl = getEl('storage-text'), fillEl = getEl('storage-bar-fill');
             if (textEl && fillEl) {
                 textEl.innerText = `${mb} MB / 5.00 MB (${percent}%)`;
                 fillEl.style.width = `${percent}%`;
@@ -775,11 +803,8 @@
                         if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
                         else { w = Math.round((w * maxSize) / h); h = maxSize; }
                     }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w; canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
+                    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
                     resolve(canvas.toDataURL('image/jpeg', quality));
                 };
                 img.onerror = () => resolve(base64Str);
@@ -787,16 +812,96 @@
             });
         }
 
+        function buildFoodPrompt(name, category) {
+            const cleanName = (name || '').trim();
+            const cat = (category || '').trim().toLowerCase();
+            if (/พิซซ่า|แฮมชีส|pizza/i.test(cleanName) || cat.includes('พิซซ่า')) return `artisan ${cleanName || 'ham cheese pizza'} melted cheese close up studio food photography`;
+            if (/เบอร์เกอร์|burger/i.test(cleanName) || cat.includes('burger')) return `gourmet ${cleanName || 'beef burger'} studio food photography`;
+            if (/มัทฉะ|matcha|โกโก้|cocoa|กาแฟ|coffee|ลาเต้|latte/i.test(cleanName) || cat.includes('เครื่องดื่ม')) return `cafe iced ${cleanName || 'coffee drink'} studio food photography`;
+            return `${cleanName || 'cafe dish'} studio food photography, clean background`;
+        }
+
+        function fetchAIImageForMenuRow(idx) {
+            syncCurrentEditorInputsToMemory();
+            const item = menuItems[idx]; if (!item) return;
+            const btn = getEl(`ai-btn-${idx}`), img = getEl(`preview-img-${idx}`);
+            const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(buildFoodPrompt(item.name, item.category))}?width=320&height=240&nologo=true&seed=${Date.now() % 100000}`;
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ กำลังหา...'; }
+            const loader = new Image(); loader.crossOrigin = 'anonymous';
+            const timer = setTimeout(() => { loader.src = ''; if (btn) { btn.disabled = false; btn.innerText = '✨ AI หารูป'; } alert('⚠️ ใช้เวลานานเกินไป ลองใหม่หรืออัปโหลดเองครับ'); }, 15000);
+            loader.onload = () => {
+                clearTimeout(timer);
+                try {
+                    const c = document.createElement('canvas'); c.width = 260; c.height = 195;
+                    const ctx = c.getContext('2d'); ctx.drawImage(loader, 0, 0, 260, 195);
+                    const dataUrl = c.toDataURL('image/jpeg', 0.75);
+                    item.image = dataUrl; if (img) { img.src = dataUrl; img.dataset.url = dataUrl; }
+                    updateStorageMeter();
+                } catch (e) { item.image = url; }
+                if (btn) { btn.disabled = false; btn.innerText = '✨ AI หารูป'; }
+            };
+            loader.onerror = () => { clearTimeout(timer); if (btn) { btn.disabled = false; btn.innerText = '✨ AI หารูป'; } alert('⚠️ ดึงรูป AI ไม่สำเร็จ'); };
+            loader.src = url;
+        }
+
+        async function fetchAllMissingAIImages() {
+            syncCurrentEditorInputsToMemory();
+            const missingIdx = menuItems.map((item, idx) => ({ item, idx })).filter(({ item }) => !item.image || item.image.trim() === '');
+            if (missingIdx.length === 0) { alert('ทุกเมนูมีรูปครบแล้วครับ'); return; }
+            const btn = getEl('btn-ai-all');
+            if (btn) { btn.disabled = true; btn.innerText = `⏳ กำลังหา (${missingIdx.length})...`; }
+            for (const { idx } of missingIdx) {
+                await new Promise((resolve) => {
+                    const item = menuItems[idx];
+                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(buildFoodPrompt(item.name, item.category))}?width=320&height=240&nologo=true&seed=${Date.now() + idx}`;
+                    const loader = new Image(); loader.crossOrigin = 'anonymous';
+                    const t = setTimeout(resolve, 10000);
+                    loader.onload = () => { clearTimeout(t); try { const c = document.createElement('canvas'); c.width = 260; c.height = 195; c.getContext('2d').drawImage(loader, 0, 0, 260, 195); const d = c.toDataURL('image/jpeg', 0.75); item.image = d; const img = getEl(`preview-img-${idx}`); if (img) { img.src = d; img.dataset.url = d; } } catch (e) {} resolve(); };
+                    loader.onerror = () => { clearTimeout(t); resolve(); };
+                    loader.src = url;
+                });
+            }
+            updateStorageMeter();
+            if (btn) { btn.disabled = false; btn.innerText = '✨ AI หารูปให้เมนูที่ยังไม่มีรูป'; }
+        }
+
+        function normalizeSortOrders() { menuItems.forEach((item, idx) => { item.sortOrder = idx; }); }
+        function moveMenuRow(idx, direction) {
+            syncCurrentEditorInputsToMemory();
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= menuItems.length) return;
+            [menuItems[idx], menuItems[targetIdx]] = [menuItems[targetIdx], menuItems[idx]];
+            normalizeSortOrders(); renderMenuEditorRows();
+        }
+        function sortMenuByCategory() {
+            syncCurrentEditorInputsToMemory();
+            const catOrder = getAllCategoriesList().filter(c => c !== 'ทั้งหมด');
+            menuItems.sort((a, b) => {
+                const ra = catOrder.indexOf(a.category || 'เครื่องดื่ม'); const rb = catOrder.indexOf(b.category || 'เครื่องดื่ม');
+                const oa = ra === -1 ? 999 : ra; const ob = rb === -1 ? 999 : rb;
+                return oa !== ob ? oa - ob : (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+            });
+            normalizeSortOrders(); renderMenuEditorRows();
+        }
+        function sortMenuByName() {
+            syncCurrentEditorInputsToMemory();
+            menuItems.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'th'));
+            normalizeSortOrders(); renderMenuEditorRows();
+        }
+
         function syncCurrentEditorInputsToMemory() {
             for (let i = 0; i < menuItems.length; i++) {
                 if (getEl(`edit-name-${i}`)) {
+                    const catVal = getEl(`edit-cat-${i}`).value.trim() || 'เครื่องดื่ม';
                     menuItems[i].name = getEl(`edit-name-${i}`).value;
-                    menuItems[i].category = getEl(`edit-cat-${i}`).value.trim() || 'เครื่องดื่ม';
+                    menuItems[i].category = catVal;
                     menuItems[i].price = parseInt(getEl(`edit-price-${i}`).value) || 0;
                     menuItems[i].stock = parseInt(getEl(`edit-stock-${i}`).value) || 0;
                     menuItems[i].isHH = getEl(`edit-hh-${i}`).checked;
+                    menuItems[i].sortOrder = i;
                     const img = getEl(`preview-img-${i}`);
                     if (img && img.dataset.url) menuItems[i].image = img.dataset.url;
+                    deletedCategories = deletedCategories.filter(c => c !== catVal);
                 }
             }
         }
@@ -817,30 +922,28 @@
 
         function exportBackupData() {
             syncCurrentEditorInputsToMemory();
-            const backup = {
-                menuItems, customCategoryIcons, orderHistory, voidOrderHistory, usersDatabase,
-                happyHourDiscountAmount, happyHourStartHour, allowStaffVoidOrders
-            };
+            const backup = { menuItems, customCategoryIcons, deletedCategories, orderHistory, voidOrderHistory, usersDatabase, happyHourDiscountAmount, happyHourStartHour, fpMarkupPercent, fpGpPercent, allowStaffVoidOrders };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `2KCafe_Backup_${getDateStr()}.json`; a.click();
-            URL.revokeObjectURL(url);
+            const a = document.createElement('a'); a.href = url; a.download = `2KCafe_Backup_${getDateStr()}.json`; a.click(); URL.revokeObjectURL(url);
         }
 
         function importBackupData(input) {
             if (!input.files || !input.files[0]) return;
             const reader = new FileReader();
-            reader.onload = async (e) => {
+            reader.onload = (e) => {
                 try {
                     const data = JSON.parse(e.target.result);
                     if (data.menuItems) { menuItems = data.menuItems; localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems)); }
-                    if (data.customCategoryIcons && typeof data.customCategoryIcons === 'object') { customCategoryIcons = data.customCategoryIcons; localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons)); }
+                    if (data.customCategoryIcons) { customCategoryIcons = data.customCategoryIcons; localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons)); }
+                    if (Array.isArray(data.deletedCategories)) { deletedCategories = data.deletedCategories; localStorage.setItem('cafe_deleted_categories', JSON.stringify(deletedCategories)); }
                     if (data.orderHistory) { orderHistory = data.orderHistory; localStorage.setItem('cafe_order_history', JSON.stringify(orderHistory)); }
                     if (Array.isArray(data.voidOrderHistory)) { voidOrderHistory = data.voidOrderHistory; localStorage.setItem('cafe_void_order_history', JSON.stringify(voidOrderHistory)); }
+                    if (typeof data.fpMarkupPercent === 'number') { fpMarkupPercent = data.fpMarkupPercent; localStorage.setItem('cafe_fp_markup', String(fpMarkupPercent)); }
+                    if (typeof data.fpGpPercent === 'number') { fpGpPercent = data.fpGpPercent; localStorage.setItem('cafe_fp_gp', String(fpGpPercent)); }
                     if (typeof data.allowStaffVoidOrders === 'boolean') { allowStaffVoidOrders = data.allowStaffVoidOrders; localStorage.setItem('cafe_allow_staff_void', JSON.stringify(allowStaffVoidOrders)); }
                     if (Array.isArray(data.usersDatabase) && data.usersDatabase.length > 0) { usersDatabase = data.usersDatabase; localStorage.setItem('cafe_users_db', JSON.stringify(usersDatabase)); }
-                    renderCategoryIconEditor(); renderMenuEditorRows(); updateStorageMeter(); initPOS();
+                    syncCategoryDatalist(); renderCategoryIconEditor(); renderMenuEditorRows(); updateStorageMeter(); initPOS();
                     alert('✅ กู้คืนข้อมูลสำเร็จ!');
                 } catch (err) { alert('❌ ไฟล์ข้อมูลไม่ถูกต้อง!'); }
             };
@@ -849,44 +952,43 @@
 
         function loadConfigAndData() {
             loadUsersDatabase();
-            const savedDiscount = localStorage.getItem('cafe_hh_discount');
-            if (savedDiscount !== null) happyHourDiscountAmount = parseInt(savedDiscount) || 3000;
-            const savedStart = localStorage.getItem('cafe_hh_start');
-            if (savedStart !== null) happyHourStartHour = parseInt(savedStart) || 18;
-            const savedAllowVoid = localStorage.getItem('cafe_allow_staff_void');
-            if (savedAllowVoid !== null) { try { allowStaffVoidOrders = Boolean(JSON.parse(savedAllowVoid)); } catch (e) {} }
+            const savedDiscount = localStorage.getItem('cafe_hh_discount'); if (savedDiscount !== null) happyHourDiscountAmount = parseInt(savedDiscount) || 3000;
+            const savedStart = localStorage.getItem('cafe_hh_start'); if (savedStart !== null) happyHourStartHour = parseInt(savedStart) || 18;
+            const savedFpMarkup = localStorage.getItem('cafe_fp_markup'); if (savedFpMarkup !== null) fpMarkupPercent = parseFloat(savedFpMarkup) || 0;
+            const savedFpGp = localStorage.getItem('cafe_fp_gp'); if (savedFpGp !== null) fpGpPercent = parseFloat(savedFpGp) || 0;
+            const savedAllowVoid = localStorage.getItem('cafe_allow_staff_void'); if (savedAllowVoid !== null) { try { allowStaffVoidOrders = Boolean(JSON.parse(savedAllowVoid)); } catch (e) {} }
 
-            getEl('header-hh-info').innerText = `| HH -${happyHourDiscountAmount.toLocaleString()}₭ (${happyHourStartHour}:00+)`;
+            getEl('header-hh-info').innerText = `| HH -${happyHourDiscountAmount.toLocaleString()}₭ | FP +${fpMarkupPercent}% / GP ${fpGpPercent}%`;
+            getEl('fp-markup-label').innerText = `+${fpMarkupPercent}%`;
+            getEl('fp-gp-pct-display').innerText = String(fpGpPercent);
 
             const savedIcons = localStorage.getItem('cafe_category_icons');
-            if (savedIcons) {
-                try {
-                    const parsedIcons = JSON.parse(savedIcons);
-                    if (parsedIcons && typeof parsedIcons === 'object') customCategoryIcons = parsedIcons;
-                } catch (e) { customCategoryIcons = {}; }
-            }
+            if (savedIcons) { try { customCategoryIcons = JSON.parse(savedIcons) || {}; } catch (e) { customCategoryIcons = {}; } }
+            const savedDeletedCats = localStorage.getItem('cafe_deleted_categories');
+            if (savedDeletedCats) { try { deletedCategories = JSON.parse(savedDeletedCats) || []; } catch (e) { deletedCategories = []; } }
 
             const todayStr = getDateStr();
             const savedQueueDate = localStorage.getItem('cafe_queue_date');
             const savedQueueNum = localStorage.getItem('cafe_queue_num');
-            if (savedQueueDate === todayStr && savedQueueNum) { queueNumber = parseInt(savedQueueNum) || 1; }
+            if (savedQueueDate === todayStr && savedQueueNum) queueNumber = parseInt(savedQueueNum) || 1;
             else { queueNumber = 1; localStorage.setItem('cafe_queue_date', todayStr); localStorage.setItem('cafe_queue_num', '1'); }
 
             const savedMenu = localStorage.getItem('cafe_menu_items');
             if (savedMenu && savedMenu !== "undefined" && savedMenu !== "[]") {
                 try {
-                    menuItems = JSON.parse(savedMenu).map(item => ({
+                    menuItems = JSON.parse(savedMenu).map((item, idx) => ({
                         ...item,
                         category: item.category && item.category.trim() !== '' ? item.category.trim() : 'เครื่องดื่ม',
                         stock: item.stock !== undefined ? parseInt(item.stock) : 100,
-                        isHH: item.isHH || false
+                        isHH: item.isHH || false,
+                        sortOrder: item.sortOrder !== undefined ? parseInt(item.sortOrder) : idx
                     }));
+                    menuItems.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
                 } catch (e) { menuItems = [...defaultMenuItems]; }
             } else { menuItems = [...defaultMenuItems]; }
 
             const savedHistory = localStorage.getItem('cafe_order_history');
             if (savedHistory) { try { orderHistory = JSON.parse(savedHistory); } catch (e) { orderHistory = []; } }
-
             const savedVoidHistory = localStorage.getItem('cafe_void_order_history');
             if (savedVoidHistory) { try { voidOrderHistory = JSON.parse(savedVoidHistory); } catch (e) { voidOrderHistory = []; } }
         }
@@ -898,8 +1000,7 @@
             const foundUser = usersDatabase.find(u => u.id.toLowerCase() === idInput && u.pass === passInput);
             if (foundUser) {
                 currentUser = foundUser;
-                getEl('login-error').style.display = 'none';
-                getEl('login-screen').style.display = 'none';
+                getEl('login-error').style.display = 'none'; getEl('login-screen').style.display = 'none';
                 getEl('current-user-display').innerText = currentUser.name;
                 const isAdmin = currentUser.role === 'admin';
                 getEl('admin-menu-btn').style.display = isAdmin ? 'flex' : 'none';
@@ -912,15 +1013,10 @@
             } else { getEl('login-error').style.display = 'block'; }
         }
 
-        function handleLogout() {
-            resetPrintLock();
-            currentUser = null;
-            getEl('login-screen').style.display = 'flex';
-            cart = []; getEl('input-custom-discount').value = '';
-        }
+        function handleLogout() { resetPrintLock(); currentUser = null; getEl('login-screen').style.display = 'flex'; cart = []; getEl('input-custom-discount').value = ''; }
 
         function initPOS() {
-            loadConfigAndData(); renderCategories(); renderMenu(); updateQueueDisplay(); renderCart();
+            loadConfigAndData(); syncCategoryDatalist(); renderCategories(); renderMenu(); updateQueueDisplay(); renderCart();
         }
 
         function getDefaultCategoryEmoji(cat) {
@@ -928,24 +1024,28 @@
             if (cat === 'ทั้งหมด') return '📋';
             if (lower.includes('burger') || lower.includes('เบอร์เกอร์')) return '🍔';
             if (lower.includes('pizza') || lower.includes('พิซซ่า')) return '🍕';
-            if (lower.includes('อาหาร') || lower.includes('จาน') || lower.includes('food')) return '🍽️';
-            if (lower.includes('เครื่องดื่ม') || lower.includes('น้ำ') || lower.includes('กาแฟ')) return '☕';
-            if (lower.includes('ของหวาน') || lower.includes('เบเกอรี่') || lower.includes('เค้ก')) return '🍰';
+            if (lower.includes('อาหาร') || lower.includes('food')) return '🍽️';
+            if (lower.includes('เครื่องดื่ม') || lower.includes('กาแฟ')) return '☕';
+            if (lower.includes('ของหวาน') || lower.includes('เค้ก')) return '🍰';
             return '🏷️';
         }
 
         function renderCategoryIconHtml(cat) {
             const customImg = customCategoryIcons[cat];
-            if (customImg && customImg.startsWith('data:image')) {
-                return `<img src="${customImg}" class="cat-icon-img" alt="${cat}">`;
-            }
+            if (customImg && customImg.startsWith('data:image')) return `<img src="${customImg}" class="cat-icon-img" alt="${cat}">`;
             return `<span>${getDefaultCategoryEmoji(cat)}</span>`;
         }
 
         function getAllCategoriesList() {
-            const baseCats = ['ทั้งหมด', 'Hamburger', 'พิซซ่า', 'อาหาร', 'เครื่องดื่ม', 'ของหวาน'];
-            const itemCats = menuItems.map(i => i.category || 'เครื่องดื่ม');
-            return [...new Set([...baseCats, ...itemCats])];
+            const activeBaseCats = baseDefaultCategories.filter(c => !deletedCategories.includes(c));
+            const itemCats = menuItems.map(i => (i.category || '').trim()).filter(Boolean);
+            const iconCats = Object.keys(customCategoryIcons).filter(c => !deletedCategories.includes(c));
+            return [...new Set(['ทั้งหมด', ...activeBaseCats, ...itemCats, ...iconCats])];
+        }
+
+        function syncCategoryDatalist() {
+            const dl = getEl('category-options'); if (!dl) return;
+            dl.innerHTML = getAllCategoriesList().filter(c => c !== 'ทั้งหมด').map(c => `<option value="${c.replace(/"/g, '&quot;')}">`).join('');
         }
 
         function renderCategories() {
@@ -962,74 +1062,82 @@
         }
 
         function renderCategoryIconEditor() {
-            const wrap = getEl('category-icon-editor');
-            if (!wrap) return;
-            wrap.innerHTML = '';
+            const wrap = getEl('category-icon-editor'); if (!wrap) return; wrap.innerHTML = '';
             const cats = getAllCategoriesList().filter(c => c !== 'ทั้งหมด');
             cats.forEach((cat, idx) => {
                 const hasCustom = Boolean(customCategoryIcons[cat]);
-                const card = document.createElement('div');
-                card.className = 'category-icon-card';
+                const itemCount = menuItems.filter(m => (m.category || 'เครื่องดื่ม') === cat).length;
+                const safeCat = cat.replace(/'/g, "\\'");
+                const card = document.createElement('div'); card.className = 'category-icon-card';
                 card.innerHTML = `
-                    <div class="category-icon-top" id="cat-icon-preview-${idx}">
-                        ${renderCategoryIconHtml(cat)}
-                        <span>${cat}</span>
-                    </div>
+                    <div class="category-icon-top">${renderCategoryIconHtml(cat)}<span>${cat}</span><span style="margin-left:auto;font-size:11px;color:#777;">${itemCount} เมนู</span></div>
                     <div class="category-icon-actions">
-                        <label class="custom-upload-btn" style="margin:0;">
-                            📤 อัปโหลดไอคอน
-                            <input type="file" style="display:none;" accept="image/*" onchange="uploadCategoryIcon(this, '${cat.replace(/'/g, "\\'")}', ${idx})">
-                        </label>
-                        ${hasCustom ? `<button type="button" class="delete-item-btn" style="padding:4px 8px;font-size:11px;" onclick="resetCategoryIcon('${cat.replace(/'/g, "\\'")}')">รีเซ็ต</button>` : ''}
+                        <label class="custom-upload-btn" style="margin:0;">📤 ไอคอน<input type="file" style="display:none;" accept="image/*" onchange="uploadCategoryIcon(this, '${safeCat}', ${idx})"></label>
+                        ${hasCustom ? `<button type="button" class="date-filter-btn" style="padding:4px 8px;font-size:11px;" onclick="resetCategoryIcon('${safeCat}')">รีเซ็ต</button>` : ''}
+                        <button type="button" class="delete-item-btn" style="padding:4px 8px;font-size:11px;margin-left:auto;" onclick="deleteCategoryByName('${safeCat}')">🗑️ ลบ</button>
                     </div>
                 `;
                 wrap.appendChild(card);
             });
         }
 
-        function uploadCategoryIcon(input, catName, idx) {
-            if (!input.files || !input.files[0]) return;
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                const iconDataUrl = await shrinkBase64Image(e.target.result, 128, 0.8);
-                customCategoryIcons[catName] = iconDataUrl;
-                localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons));
-                renderCategoryIconEditor();
-                renderCategories();
-                updateStorageMeter();
-            };
-            reader.readAsDataURL(input.files[0]);
+        function deleteCategoryByName(catName) {
+            syncCurrentEditorInputsToMemory();
+            const affected = menuItems.filter(m => (m.category || 'เครื่องดื่ม') === catName);
+            if (affected.length > 0) {
+                const fallbackCat = getAllCategoriesList().filter(c => c !== 'ทั้งหมด' && c !== catName)[0] || 'ทั่วไป';
+                if (!confirm(`หมวดหมู่ "${catName}" มี ${affected.length} เมนู ย้ายไปที่ "${fallbackCat}" แล้วลบหมวดหมู่นี้ใช่ไหมครับ?`)) return;
+                menuItems.forEach(m => { if ((m.category || 'เครื่องดื่ม') === catName) m.category = fallbackCat; });
+                deletedCategories = deletedCategories.filter(c => c !== fallbackCat);
+            } else if (!confirm(`ลบหมวดหมู่ "${catName}" ใช่ไหมครับ?`)) return;
+            if (!deletedCategories.includes(catName)) deletedCategories.push(catName);
+            delete customCategoryIcons[catName];
+            if (selectedCategory === catName) selectedCategory = 'ทั้งหมด';
+            localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems));
+            localStorage.setItem('cafe_deleted_categories', JSON.stringify(deletedCategories));
+            localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons));
+            syncCategoryDatalist(); renderCategoryIconEditor(); renderMenuEditorRows(); renderCategories(); renderMenu(); updateStorageMeter();
         }
 
-        function resetCategoryIcon(catName) {
-            delete customCategoryIcons[catName];
-            localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons));
-            renderCategoryIconEditor();
-            renderCategories();
-            updateStorageMeter();
+        function restoreDefaultCategories() {
+            if (!confirm('กู้คืนหมวดหมู่ตั้งต้นใช่ไหมครับ?')) return;
+            deletedCategories = []; localStorage.setItem('cafe_deleted_categories', JSON.stringify(deletedCategories));
+            syncCategoryDatalist(); renderCategoryIconEditor(); renderCategories();
         }
+
+        function uploadCategoryIcon(input, catName) {
+            if (!input.files || !input.files[0]) return;
+            const r = new FileReader();
+            r.onload = async (e) => {
+                customCategoryIcons[catName] = await shrinkBase64Image(e.target.result, 128, 0.8);
+                deletedCategories = deletedCategories.filter(c => c !== catName);
+                localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons));
+                localStorage.setItem('cafe_deleted_categories', JSON.stringify(deletedCategories));
+                renderCategoryIconEditor(); renderCategories(); updateStorageMeter();
+            };
+            r.readAsDataURL(input.files[0]);
+        }
+        function resetCategoryIcon(catName) { delete customCategoryIcons[catName]; localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons)); renderCategoryIconEditor(); renderCategories(); }
 
         function renderMenu() {
             const container = getEl('menu-container'); container.innerHTML = '';
             const filteredItems = selectedCategory === 'ทั้งหมด' ? menuItems : menuItems.filter(item => (item.category || 'เครื่องดื่ม') === selectedCategory);
-            if (filteredItems.length === 0) {
-                container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: #888; padding: 40px;">ไม่มีรายการสินค้าในหมวดหมู่ "${selectedCategory}"</div>`;
-                return;
-            }
             filteredItems.forEach(item => {
                 const div = document.createElement('div');
                 div.className = `menu-item ${item.stock <= 0 ? 'out-of-stock' : ''}`;
                 div.onclick = () => addToCart(item);
                 const imgUrl = item.image && item.image.trim() !== "" ? item.image : placeholderSVG;
                 const stockText = item.stock <= 0 ? 'หมด' : `เหลือ: ${item.stock}`;
-                const hhBadge = item.isHH ? `<div class="hh-badge">-${happyHourDiscountAmount.toLocaleString()}₭ HH</div>` : '';
+                const showHH = currentChannel === 'walkin' && item.isHH;
+                const hhBadge = showHH ? `<div class="hh-badge">-${happyHourDiscountAmount.toLocaleString()}₭ HH</div>` : '';
+                const priceShown = getDisplayPrice(item.price);
                 div.innerHTML = `
                     ${hhBadge}
                     <div class="stock-badge ${item.stock <= 0 ? 'empty' : ''}">📦 ${stockText}</div>
                     <img src="${imgUrl}" class="menu-item-img">
                     <div class="menu-item-info">
                         <div><span class="cat-tag">${item.category || 'เครื่องดื่ม'}</span><h3>${item.name}</h3></div>
-                        <p>${item.price.toLocaleString()} ₭</p>
+                        <p style="${currentChannel === 'foodpanda' ? 'color:var(--fp-pink);' : ''}">${priceShown.toLocaleString()} ₭</p>
                     </div>
                 `;
                 container.appendChild(div);
@@ -1038,21 +1146,23 @@
 
         function renderCart() {
             const container = getEl('cart-container'); container.innerHTML = '';
-            let totalQty = 0; currentSubTotal = 0; let autoHHDiscount = 0;
-            const isHappyHourActive = (new Date().getHours() >= happyHourStartHour);
+            let totalQty = 0; currentBaseSubTotal = 0; currentSubTotal = 0; let autoHHDiscount = 0;
+            const isHappyHourActive = (currentChannel === 'walkin') && (new Date().getHours() >= happyHourStartHour);
             if (cart.length === 0) container.innerHTML = '<p style="text-align:center; color:#999; margin-top:20px;">แตะเมนูเพื่อเลือกรายการสินค้า</p>';
             cart.forEach(item => {
                 totalQty += item.qty;
-                const itemTotal = item.price * item.qty;
-                currentSubTotal += itemTotal;
+                const baseTotal = item.price * item.qty;
+                const shownUnitPrice = getDisplayPrice(item.price);
+                const shownTotal = shownUnitPrice * item.qty;
+                currentBaseSubTotal += baseTotal;
+                currentSubTotal += shownTotal;
                 let itemDiscountText = '';
                 if (isHappyHourActive && item.isHH) {
-                    const d = Math.min(itemTotal, happyHourDiscountAmount * item.qty);
+                    const d = Math.min(shownTotal, happyHourDiscountAmount * item.qty);
                     autoHHDiscount += d;
                     itemDiscountText = `<span class="hh-discount-note">(-${d.toLocaleString()} ₭) Auto HH</span>`;
                 }
-                const div = document.createElement('div');
-                div.className = 'cart-item';
+                const div = document.createElement('div'); div.className = 'cart-item';
                 div.innerHTML = `
                     <div class="item-details">
                         <div class="item-name">${item.name}</div>
@@ -1062,7 +1172,7 @@
                             <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
                         </div>
                     </div>
-                    <div style="text-align:right;"><div class="item-price">${itemTotal.toLocaleString()} ₭</div>${itemDiscountText}</div>
+                    <div style="text-align:right;"><div class="item-price" style="${currentChannel === 'foodpanda' ? 'color:var(--fp-pink);' : ''}">${shownTotal.toLocaleString()} ₭</div>${itemDiscountText}</div>
                 `;
                 container.appendChild(div);
             });
@@ -1072,6 +1182,25 @@
             const customVal = parseFloat(getEl('input-custom-discount').value) || 0;
             currentDiscountValue = Math.min(currentSubTotal, autoHHDiscount + customVal);
             currentOrderTotal = currentSubTotal - currentDiscountValue;
+
+            if (currentChannel === 'foodpanda') {
+                currentFpGpAmount = Math.round(currentOrderTotal * (fpGpPercent / 100));
+                currentFpPayoutAmount = currentOrderTotal - currentFpGpAmount;
+                const diff = currentFpPayoutAmount - currentBaseSubTotal;
+                getEl('fp-breakdown-box').style.display = 'block';
+                getEl('fp-gp-amt').innerText = `-${currentFpGpAmount.toLocaleString()} ₭`;
+                getEl('fp-payout-amt').innerText = `${currentFpPayoutAmount.toLocaleString()} ₭`;
+                getEl('fp-diff-amt').innerText = `${diff >= 0 ? '+' : ''}${diff.toLocaleString()} ₭`;
+                getEl('sub-total-label').innerText = `รวมหน้าแอป (+${fpMarkupPercent}%):`;
+                getEl('total-label').innerText = 'ยอดบิล Foodpanda:';
+            } else {
+                currentFpGpAmount = 0;
+                currentFpPayoutAmount = currentOrderTotal;
+                getEl('fp-breakdown-box').style.display = 'none';
+                getEl('sub-total-label').innerText = 'รวมเป็นเงิน:';
+                getEl('total-label').innerText = 'ยอดสุทธิ:';
+            }
+
             getEl('total-qty').innerText = `${totalQty} รายการ`;
             getEl('sub-total').innerText = `${currentSubTotal.toLocaleString()} ₭`;
             if (currentDiscountValue > 0) { getEl('discount-row').style.display = 'flex'; getEl('discount-total').innerText = `-${currentDiscountValue.toLocaleString()} ₭`; }
@@ -1108,10 +1237,14 @@
             currentOrderTimeStr = new Date().toLocaleString('th-TH');
             let cHtml = '', kHtml = '';
             cart.forEach(item => {
-                cHtml += `<div class="preview-item"><span>${item.qty}x ${item.name}</span><span>${(item.price * item.qty).toLocaleString()}</span></div>`;
+                const unit = getDisplayPrice(item.price);
+                cHtml += `<div class="preview-item"><span>${item.qty}x ${item.name}</span><span>${(unit * item.qty).toLocaleString()}</span></div>`;
                 kHtml += `<div style="font-weight:bold; font-size:16px; margin-bottom:6px;">[ ${item.qty} ] &nbsp; ${item.name}</div>`;
             });
             const discHtml = currentDiscountValue > 0 ? `<div class="preview-item" style="color:red;"><span>ส่วนลด:</span><span>-${currentDiscountValue.toLocaleString()}</span></div><div class="preview-line"></div>` : '';
+            const fpHtml = currentChannel === 'foodpanda'
+                ? `<div class="preview-item" style="font-size:12px;"><span>หัก GP (${fpGpPercent}%):</span><span>-${currentFpGpAmount.toLocaleString()}</span></div><div class="preview-item" style="font-size:13px;"><span>ยอดโอนเข้า:</span><span>${currentFpPayoutAmount.toLocaleString()} ₭</span></div>`
+                : '';
             getEl('cust-preview-queue').innerText = getEl('kit-preview-queue').innerText = getEl('current-queue').innerText;
             getEl('cust-preview-time').innerText = getEl('kit-preview-time').innerText = currentOrderTimeStr;
             getEl('cust-preview-seller').innerText = currentUser ? currentUser.name : 'พนักงาน';
@@ -1119,90 +1252,66 @@
             getEl('kit-preview-items').innerHTML = kHtml;
             getEl('cust-preview-discount-area').innerHTML = discHtml;
             getEl('cust-preview-total').innerText = currentOrderTotal.toLocaleString() + ' ₭';
+            getEl('cust-preview-fp-area').innerHTML = fpHtml;
             getEl('cust-preview-method').innerText = currentOrderMethod;
             getEl('receipt-modal').style.display = 'flex';
         }
 
+        function captureOrderSnapshot() {
+            return {
+                channel: currentChannel,
+                items: cart.map(i => ({ ...i, soldPrice: getDisplayPrice(i.price) })),
+                qCode: getEl('current-queue').innerText,
+                sellerName: currentUser ? currentUser.name : 'พนักงาน',
+                timeStr: currentOrderTimeStr || new Date().toLocaleString('th-TH'),
+                discountVal: currentDiscountValue,
+                totalVal: currentOrderTotal,
+                fpGpPercent: currentChannel === 'foodpanda' ? fpGpPercent : 0,
+                fpGpAmount: currentFpGpAmount,
+                payoutVal: currentFpPayoutAmount,
+                methodStr: currentOrderMethod
+            };
+        }
+
         function buildFreshPrintHTML(mode, snap) {
-            const custItemsHTML = snap.items.map(item => `
-                <div class="p-row">
-                    <span class="p-row-name">${item.qty}x ${item.name}</span>
-                    <span class="p-row-price">${(item.price * item.qty).toLocaleString()}</span>
-                </div>
-            `).join('');
+            const custItemsHTML = snap.items.map(item => `<div class="p-row"><span class="p-row-name">${item.qty}x ${item.name}</span><span class="p-row-price">${(item.soldPrice * item.qty).toLocaleString()}</span></div>`).join('');
             const kitItemsHTML = snap.items.map(item => `<div class="p-kit-item">[ ${item.qty} ] &nbsp; ${item.name}</div>`).join('');
             const discountHTML = snap.discountVal > 0 ? `<div class="p-row"><span>ส่วนลดรวม:</span><span>-${snap.discountVal.toLocaleString()} ₭</span></div>` : '';
-
+            const fpPrintHTML = snap.channel === 'foodpanda'
+                ? `<div class="p-row" style="font-size:13px;"><span>หัก GP (${snap.fpGpPercent}%):</span><span>-${snap.fpGpAmount.toLocaleString()}</span></div><div class="p-row" style="font-size:14px;"><span>ยอดโอนเข้า:</span><span>${snap.payoutVal.toLocaleString()} ₭</span></div>`
+                : '';
             const customerSlipHTML = `
                 <div class="print-slip-box ${mode === 'both' ? 'print-page-break' : ''}">
                     <div class="p-header">2K CAFE</div>
                     <div class="p-queue">คิว: ${snap.qCode}</div>
+                    <div class="p-sub">${snap.channel === 'foodpanda' ? 'ช่องทาง: FOODPANDA' : 'ช่องทาง: หน้าร้าน'}</div>
                     <div class="p-sub">เวลา: ${snap.timeStr}</div>
-                    <div class="p-sub">ผู้ขาย: ${snap.sellerName}</div>
-                    <div class="p-line"></div>
-                    ${custItemsHTML}
-                    <div class="p-line"></div>
-                    ${discountHTML}
+                    <div class="p-line"></div>${custItemsHTML}<div class="p-line"></div>${discountHTML}
                     <div class="p-total"><span>ยอดสุทธิ:</span><span>${snap.totalVal.toLocaleString()} ₭</span></div>
-                    <div class="p-row" style="margin-top:4px; font-size:13px;"><span>ชำระโดย:</span><span>${snap.methodStr}</span></div>
-                    <div class="p-sub" style="margin-top:10px;">ขอบคุณที่ใช้บริการครับ 🙏</div>
-                </div>
-            `;
-            const kitchenSlipHTML = `
-                <div class="print-slip-box">
-                    <div class="p-sub">[ ใบสั่งบาร์น้ำ ]</div>
-                    <div class="p-kit-queue">Q: ${snap.qCode}</div>
-                    <div class="p-sub">${snap.timeStr}</div>
-                    <div class="p-line"></div>
-                    ${kitItemsHTML}
-                </div>
-            `;
+                    ${fpPrintHTML}
+                    <div class="p-sub" style="margin-top:8px;">ขอบคุณที่ใช้บริการครับ 🙏</div>
+                </div>`;
+            const kitchenSlipHTML = `<div class="print-slip-box"><div class="p-sub">[ ใบสั่งบาร์น้ำ - ${snap.channel === 'foodpanda' ? 'FP' : 'ร้าน'} ]</div><div class="p-kit-queue">Q: ${snap.qCode}</div><div class="p-sub">${snap.timeStr}</div><div class="p-line"></div>${kitItemsHTML}</div>`;
             if (mode === 'cust') return customerSlipHTML;
             if (mode === 'kit') return kitchenSlipHTML;
             return customerSlipHTML + kitchenSlipHTML;
         }
 
         function triggerSafePrint(printHTML) {
-            const printArea = getEl('printable-area');
-            printArea.innerHTML = printHTML;
-            void printArea.offsetHeight;
-            requestAnimationFrame(() => {
-                setTimeout(() => {
-                    try { window.print(); } catch (err) { alert('⚠️ ไม่สามารถเปิดหน้าต่างพิมพ์ได้'); }
-                    printGuardTimer = setTimeout(() => { isProcessingOrder = false; }, 1500);
-                }, 120);
-            });
-        }
-
-        function captureOrderSnapshot() {
-            return {
-                items: cart.map(i => ({ ...i })),
-                qCode: getEl('current-queue').innerText,
-                sellerName: currentUser ? currentUser.name : 'พนักงาน',
-                timeStr: currentOrderTimeStr || new Date().toLocaleString('th-TH'),
-                discountVal: currentDiscountValue,
-                totalVal: currentOrderTotal,
-                methodStr: currentOrderMethod
-            };
+            const printArea = getEl('printable-area'); printArea.innerHTML = printHTML; void printArea.offsetHeight;
+            requestAnimationFrame(() => setTimeout(() => { try { window.print(); } catch (e) {} printGuardTimer = setTimeout(() => { isProcessingOrder = false; }, 1500); }, 120));
         }
 
         function printAndFinishOrder(mode) {
             if (isProcessingOrder || cart.length === 0) return;
-            isProcessingOrder = true;
-            const snap = captureOrderSnapshot();
-            const printHTML = buildFreshPrintHTML(mode, snap);
-            getEl('receipt-modal').style.display = 'none';
-            finalizeOrderState(snap);
-            triggerSafePrint(printHTML);
+            isProcessingOrder = true; const snap = captureOrderSnapshot(); const printHTML = buildFreshPrintHTML(mode, snap);
+            getEl('receipt-modal').style.display = 'none'; finalizeOrderState(snap); triggerSafePrint(printHTML);
         }
 
         function completeOrderWithoutPrint() {
             if (isProcessingOrder || cart.length === 0) return;
-            isProcessingOrder = true;
-            const snap = captureOrderSnapshot();
-            getEl('receipt-modal').style.display = 'none';
-            finalizeOrderState(snap);
-            resetPrintLock();
+            isProcessingOrder = true; const snap = captureOrderSnapshot();
+            getEl('receipt-modal').style.display = 'none'; finalizeOrderState(snap); resetPrintLock();
         }
 
         function finalizeOrderState(snap) {
@@ -1211,29 +1320,27 @@
                 orderHistory.unshift({
                     uid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                     id: snap.qCode, dateStr: getDateStr(now), time: snap.timeStr,
-                    method: snap.methodStr, seller: snap.sellerName,
+                    channel: snap.channel, method: snap.methodStr, seller: snap.sellerName,
                     items: snap.items.map(i => `${i.qty}x ${i.name}`).join(', '),
                     rawItems: snap.items.map(i => ({ id: i.id, name: i.name, qty: i.qty })),
-                    total: snap.totalVal
+                    total: snap.totalVal,
+                    fpGpPercent: snap.fpGpPercent,
+                    fpGpAmount: snap.fpGpAmount,
+                    payout: snap.payoutVal
                 });
-                try { localStorage.setItem('cafe_order_history', JSON.stringify(orderHistory)); } catch (e) {}
-                snap.items.forEach(ci => {
-                    const p = menuItems.find(m => m.id === ci.id);
-                    if (p) { p.stock = Math.max(0, (parseInt(p.stock) || 0) - ci.qty); }
-                });
-                try { localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems)); } catch (e) {}
-                queueNumber++;
-                localStorage.setItem('cafe_queue_date', getDateStr(now));
-                localStorage.setItem('cafe_queue_num', String(queueNumber));
+                localStorage.setItem('cafe_order_history', JSON.stringify(orderHistory));
+                snap.items.forEach(ci => { const p = menuItems.find(m => m.id === ci.id); if (p) p.stock = Math.max(0, (parseInt(p.stock) || 0) - ci.qty); });
+                localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems));
+                queueNumber++; localStorage.setItem('cafe_queue_date', getDateStr(now)); localStorage.setItem('cafe_queue_num', String(queueNumber));
             }
-            cart = []; currentSubTotal = 0; currentDiscountValue = 0; currentOrderTotal = 0;
+            cart = []; currentBaseSubTotal = 0; currentSubTotal = 0; currentDiscountValue = 0; currentOrderTotal = 0; currentFpGpAmount = 0; currentFpPayoutAmount = 0;
             getEl('input-custom-discount').value = '';
             initPOS();
         }
 
         function cancelPayment() { resetPrintLock(); getEl('receipt-modal').style.display = 'none'; }
 
-        // --- Reports & Void Orders ---
+        // --- Reports ---
         function setReportDateToday() { const t = getDateStr(new Date()); getEl('report-start-date').value = t; getEl('report-end-date').value = t; renderReportContent(); }
         function setReportDateYesterday() { const y = new Date(); y.setDate(y.getDate() - 1); const s = getDateStr(y); getEl('report-start-date').value = s; getEl('report-end-date').value = s; renderReportContent(); }
         function setReportDateAll() { getEl('report-start-date').value = ''; getEl('report-end-date').value = ''; renderReportContent(); }
@@ -1253,39 +1360,27 @@
             const s = getEl('report-start-date'), e = getEl('report-end-date');
             if (!s.value && !e.value && !s.dataset.initialized) { const t = getDateStr(new Date()); s.value = t; e.value = t; s.dataset.initialized = 'true'; }
             if (!currentUser || currentUser.role !== 'admin') activeReportTab = 'orders';
-            switchReportTab(activeReportTab);
-            getEl('report-modal').style.display = 'flex';
+            switchReportTab(activeReportTab); getEl('report-modal').style.display = 'flex';
         }
 
         function parseOrderItemsForRestock(order) {
             if (Array.isArray(order.rawItems) && order.rawItems.length > 0) return order.rawItems;
             const parsed = [];
-            if (typeof order.items === 'string') {
-                order.items.split(',').forEach(part => {
-                    const m = part.trim().match(/^(\d+)x\s+(.+)$/);
-                    if (m) parsed.push({ name: m[2].trim(), qty: parseInt(m[1]) || 0 });
-                });
-            }
+            if (typeof order.items === 'string') order.items.split(',').forEach(part => { const m = part.trim().match(/^(\d+)x\s+(.+)$/); if (m) parsed.push({ name: m[2].trim(), qty: parseInt(m[1]) || 0 }); });
             return parsed;
         }
 
         function voidSingleOrder(orderIndex) {
             const canVoid = currentUser && (currentUser.role === 'admin' || allowStaffVoidOrders);
             if (!canVoid) { alert('⚠️ เฉพาะ Admin เท่านั้นที่ลบ Order ได้ครับ'); return; }
-            const target = orderHistory[orderIndex];
-            if (!target) return;
-            if (!confirm(`ยืนยันลบ Order คิว ${target.id} (${target.items}) ยอด ${(target.total || 0).toLocaleString()} ₭?`)) return;
+            const target = orderHistory[orderIndex]; if (!target) return;
+            if (!confirm(`ยืนยันลบ Order คิว ${target.id} ยอด ${(target.total || 0).toLocaleString()} ₭?`)) return;
             parseOrderItemsForRestock(target).forEach(ri => {
                 const m = (ri.id != null ? menuItems.find(x => x.id === ri.id) : null) || menuItems.find(x => x.name.trim().toLowerCase() === (ri.name || '').trim().toLowerCase());
                 if (m) m.stock = (parseInt(m.stock) || 0) + (parseInt(ri.qty) || 0);
             });
             const now = new Date();
-            voidOrderHistory.unshift({
-                voidId: `VOID_${Date.now()}`, voidDateStr: getDateStr(now), voidTime: now.toLocaleString('th-TH'),
-                voidedBy: currentUser.name, orderQueue: target.id,
-                orderTime: target.time || '-', originalSeller: target.seller || 'ไม่ระบุ',
-                items: target.items || '-', total: target.total || 0
-            });
+            voidOrderHistory.unshift({ voidId: `VOID_${Date.now()}`, voidDateStr: getDateStr(now), voidTime: now.toLocaleString('th-TH'), voidedBy: currentUser.name, orderQueue: target.id, orderTime: target.time || '-', originalSeller: target.seller || 'ไม่ระบุ', items: target.items || '-', total: target.total || 0 });
             orderHistory.splice(orderIndex, 1);
             localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems));
             localStorage.setItem('cafe_order_history', JSON.stringify(orderHistory));
@@ -1299,21 +1394,41 @@
             const canVoid = currentUser && (isAdmin || allowStaffVoidOrders);
             getEl('void-count-badge').innerText = String(voidOrderHistory.length);
             const tbody = getEl('history-table-body'); tbody.innerHTML = '';
-            let grand = 0, count = 0;
+            let walkinSum = 0, fpPayoutSum = 0, fpGpSum = 0;
+
             const filtered = orderHistory.map((order, idx) => ({ order, idx })).filter(({ order }) => {
                 const d = order.dateStr || (order.time ? order.time.split(' ')[0] : '');
                 if (startDate && d < startDate) return false;
                 if (endDate && d > endDate) return false;
                 return true;
             });
-            if (filtered.length === 0) tbody.innerHTML = '<tr><td colspan="7" style="padding:20px;color:#777;">ไม่พบประวัติการขาย</td></tr>';
+
+            if (filtered.length === 0) tbody.innerHTML = '<tr><td colspan="8" style="padding:20px;color:#777;">ไม่พบประวัติการขาย</td></tr>';
             else filtered.forEach(({ order, idx }) => {
-                count++; const amt = order.total || 0; grand += amt;
+                const amt = order.total || 0;
+                const isFp = order.channel === 'foodpanda' || order.method === 'Foodpanda';
+                const gp = isFp ? (order.fpGpAmount || 0) : 0;
+                const payout = isFp ? (order.payout ?? (amt - gp)) : amt;
+                if (isFp) { fpPayoutSum += payout; fpGpSum += gp; } else { walkinSum += amt; }
                 const btn = canVoid ? `<button class="delete-item-btn" onclick="voidSingleOrder(${idx})">🗑️ ลบ</button>` : '<span style="font-size:11px;color:#999;">Admin</span>';
-                tbody.innerHTML += `<tr><td style="font-size:12px;">${order.time}</td><td><b>${order.id}</b></td><td style="font-size:12px;">👤 ${order.seller || '-'}</td><td style="text-align:left;font-size:12px;">${order.items}</td><td style="font-size:11px;">${order.method || '-'}</td><td style="font-weight:bold;color:var(--success-green);">${amt.toLocaleString()} ₭</td><td>${btn}</td></tr>`;
+                const chBadge = isFp ? `<span style="background:#fce4ec;color:#ad1457;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:bold;">🐼 FP</span>` : `<span style="background:#e8f5e9;color:#2e7d32;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:bold;">🏪 ร้าน</span>`;
+                tbody.innerHTML += `<tr>
+                    <td style="font-size:11.5px;">${order.time}</td>
+                    <td><b>${order.id}</b></td>
+                    <td>${chBadge}</td>
+                    <td style="text-align:left;font-size:12px;">${order.items}</td>
+                    <td>${amt.toLocaleString()}</td>
+                    <td style="color:#c62828;font-weight:bold;">${gp > 0 ? '-' + gp.toLocaleString() : '-'}</td>
+                    <td style="font-weight:900;color:${isFp ? '#880e4f' : '#1b5e20'};">${payout.toLocaleString()} ₭</td>
+                    <td>${btn}</td>
+                </tr>`;
             });
-            getEl('report-grand-total').innerText = grand.toLocaleString() + ' ₭';
-            getEl('report-order-count').innerText = count + ' บิล';
+
+            getEl('report-walkin-total').innerText = walkinSum.toLocaleString() + ' ₭';
+            getEl('report-fp-payout').innerText = fpPayoutSum.toLocaleString() + ' ₭';
+            getEl('report-fp-gp').innerText = '-' + fpGpSum.toLocaleString() + ' ₭';
+            getEl('report-grand-total').innerText = (walkinSum + fpPayoutSum).toLocaleString() + ' ₭';
+
             if (isAdmin) {
                 const vBody = getEl('void-history-table-body'); vBody.innerHTML = '';
                 let vSum = 0, vCount = 0;
@@ -1324,10 +1439,7 @@
                     return true;
                 });
                 if (vFiltered.length === 0) vBody.innerHTML = '<tr><td colspan="6" style="padding:20px;color:#777;">ไม่มีประวัติการลบ Order</td></tr>';
-                else vFiltered.forEach(v => {
-                    vCount++; vSum += (v.total || 0);
-                    vBody.innerHTML += `<tr style="background:#fffafa;"><td style="font-size:12px;color:#b71c1c;font-weight:bold;">${v.voidTime}</td><td style="font-size:12px;">🗑️ ${v.voidedBy}</td><td><b>${v.orderQueue}</b></td><td style="font-size:12px;">👤 ${v.originalSeller}</td><td style="text-align:left;font-size:12px;">${v.items}</td><td style="font-weight:bold;color:var(--danger-red);">-${(v.total || 0).toLocaleString()} ₭</td></tr>`;
-                });
+                else vFiltered.forEach(v => { vCount++; vSum += (v.total || 0); vBody.innerHTML += `<tr style="background:#fffafa;"><td style="font-size:12px;color:#b71c1c;font-weight:bold;">${v.voidTime}</td><td style="font-size:12px;">🗑️ ${v.voidedBy}</td><td><b>${v.orderQueue}</b></td><td style="font-size:12px;">👤 ${v.originalSeller}</td><td style="text-align:left;font-size:12px;">${v.items}</td><td style="font-weight:bold;color:var(--danger-red);">-${(v.total || 0).toLocaleString()} ₭</td></tr>`; });
                 getEl('report-void-total').innerText = vSum.toLocaleString() + ' ₭';
                 getEl('report-void-count').innerText = String(vCount);
             }
@@ -1339,10 +1451,12 @@
         // --- Admin Menu & Config ---
         function openMenuEditModal() {
             if (!currentUser || currentUser.role !== 'admin') return;
+            getEl('input-fp-markup').value = fpMarkupPercent;
+            getEl('input-fp-gp').value = fpGpPercent;
             getEl('input-hh-discount').value = happyHourDiscountAmount;
             getEl('input-hh-start').value = happyHourStartHour;
             getEl('input-allow-staff-void').checked = allowStaffVoidOrders;
-            renderCategoryIconEditor(); renderMenuEditorRows(); updateStorageMeter();
+            syncCategoryDatalist(); renderCategoryIconEditor(); renderMenuEditorRows(); updateStorageMeter();
             getEl('menu-edit-modal').style.display = 'flex';
         }
         function closeMenuEditModal() { getEl('menu-edit-modal').style.display = 'none'; }
@@ -1352,12 +1466,13 @@
             menuItems.forEach((item, idx) => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
+                    <td><div style="font-size:11px;font-weight:bold;color:#555;margin-bottom:2px;">#${idx + 1}</div><div style="display:flex;gap:3px;justify-content:center;"><button type="button" class="move-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveMenuRow(${idx}, -1)">▲</button><button type="button" class="move-btn" ${idx === menuItems.length - 1 ? 'disabled' : ''} onclick="moveMenuRow(${idx}, 1)">▼</button></div></td>
                     <td><input type="text" value="${item.name}" id="edit-name-${idx}"></td>
                     <td><input type="text" list="category-options" value="${item.category || 'เครื่องดื่ม'}" id="edit-cat-${idx}" style="background:#faf5ff;"></td>
                     <td><input type="number" value="${item.price}" id="edit-price-${idx}"></td>
                     <td><input type="number" value="${item.stock}" id="edit-stock-${idx}" style="background:#f1f9ff;text-align:center;"></td>
                     <td style="text-align:center;"><input type="checkbox" id="edit-hh-${idx}" ${item.isHH ? 'checked' : ''} style="width:22px;height:22px;"></td>
-                    <td><img src="${item.image || placeholderSVG}" class="admin-img-preview" id="preview-img-${idx}"><br><label class="custom-upload-btn">เปลี่ยนรูป<input type="file" style="display:none;" accept="image/*" onchange="convertImageToBase64(this, ${idx})"></label></td>
+                    <td><img src="${item.image || placeholderSVG}" class="admin-img-preview" id="preview-img-${idx}"><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:3px;"><button type="button" class="ai-img-btn" id="ai-btn-${idx}" onclick="fetchAIImageForMenuRow(${idx})">✨ AI หารูป</button><label class="custom-upload-btn">เปลี่ยนรูป<input type="file" style="display:none;" accept="image/*" onchange="convertImageToBase64(this, ${idx})"></label></div></td>
                     <td><button class="delete-item-btn" onclick="deleteMenuRow(${idx})">ลบ</button></td>
                 `;
                 tbody.appendChild(tr);
@@ -1367,25 +1482,26 @@
         function convertImageToBase64(input, idx) {
             if (!input.files || !input.files[0]) return;
             const r = new FileReader();
-            r.onload = async (e) => {
-                const dataUrl = await shrinkBase64Image(e.target.result, 260, 0.72);
-                const img = getEl(`preview-img-${idx}`); img.src = dataUrl; img.dataset.url = dataUrl; menuItems[idx].image = dataUrl;
-            };
+            r.onload = async (e) => { const dataUrl = await shrinkBase64Image(e.target.result, 260, 0.72); const img = getEl(`preview-img-${idx}`); img.src = dataUrl; img.dataset.url = dataUrl; menuItems[idx].image = dataUrl; };
             r.readAsDataURL(input.files[0]);
         }
+        function addNewMenuRow() { syncCurrentEditorInputsToMemory(); const defaultCat = getAllCategoriesList().filter(c => c !== 'ทั้งหมด')[0] || 'ทั่วไป'; menuItems.push({ id: Date.now(), name: 'เมนูใหม่', category: defaultCat, price: 30000, stock: 100, isHH: false, image: '', sortOrder: menuItems.length }); renderMenuEditorRows(); }
+        function deleteMenuRow(idx) { if (confirm('ลบเมนูนี้?')) { syncCurrentEditorInputsToMemory(); menuItems.splice(idx, 1); normalizeSortOrders(); renderMenuEditorRows(); renderCategoryIconEditor(); } }
 
-        function addNewMenuRow() { syncCurrentEditorInputsToMemory(); menuItems.push({ id: Date.now(), name: 'เมนูใหม่', category: 'Hamburger', price: 30000, stock: 100, isHH: false, image: '' }); renderMenuEditorRows(); }
-        function deleteMenuRow(idx) { if (confirm('ลบเมนูนี้?')) { syncCurrentEditorInputsToMemory(); menuItems.splice(idx, 1); renderMenuEditorRows(); } }
-
-        async function saveEditedMenuData() {
+        function saveEditedMenuData() {
+            fpMarkupPercent = Math.max(0, parseFloat(getEl('input-fp-markup').value) || 0);
+            fpGpPercent = Math.min(95, Math.max(0, parseFloat(getEl('input-fp-gp').value) || 0));
             happyHourDiscountAmount = parseInt(getEl('input-hh-discount').value) || 0;
             happyHourStartHour = Math.min(23, Math.max(0, parseInt(getEl('input-hh-start').value) || 18));
             allowStaffVoidOrders = getEl('input-allow-staff-void').checked;
+            localStorage.setItem('cafe_fp_markup', String(fpMarkupPercent));
+            localStorage.setItem('cafe_fp_gp', String(fpGpPercent));
             localStorage.setItem('cafe_hh_discount', String(happyHourDiscountAmount));
             localStorage.setItem('cafe_hh_start', String(happyHourStartHour));
             localStorage.setItem('cafe_allow_staff_void', JSON.stringify(allowStaffVoidOrders));
-            localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons));
             syncCurrentEditorInputsToMemory();
+            localStorage.setItem('cafe_category_icons', JSON.stringify(customCategoryIcons));
+            localStorage.setItem('cafe_deleted_categories', JSON.stringify(deletedCategories));
             localStorage.setItem('cafe_menu_items', JSON.stringify(menuItems));
             updateStorageMeter(); alert('💾 บันทึกการตั้งค่าเรียบร้อย!'); closeMenuEditModal(); initPOS();
         }
@@ -1404,12 +1520,7 @@
         }
         function addNewStaffRow() { syncStaffInputsToTemp(); tempStaffList.push({ id: `staff${tempStaffList.length + 1}`, pass: '1234', name: 'พนักงานใหม่', role: 'staff' }); renderStaffEditorRows(); }
         function deleteStaffRow(idx) { syncStaffInputsToTemp(); if (tempStaffList[idx].role === 'admin' && tempStaffList.filter(u => u.role === 'admin').length <= 1) { alert('ต้องมี Admin อย่างน้อย 1 บัญชี'); return; } tempStaffList.splice(idx, 1); renderStaffEditorRows(); }
-        function saveEditedStaffData() {
-            syncStaffInputsToTemp();
-            usersDatabase = JSON.parse(JSON.stringify(tempStaffList));
-            localStorage.setItem('cafe_users_db', JSON.stringify(usersDatabase));
-            alert('✅ บันทึกข้อมูลพนักงานเรียบร้อย!'); closeStaffEditModal();
-        }
+        function saveEditedStaffData() { syncStaffInputsToTemp(); usersDatabase = JSON.parse(JSON.stringify(tempStaffList)); localStorage.setItem('cafe_users_db', JSON.stringify(usersDatabase)); alert('✅ บันทึกข้อมูลพนักงานเรียบร้อย!'); closeStaffEditModal(); }
     </script>
 </body>
 </html>
